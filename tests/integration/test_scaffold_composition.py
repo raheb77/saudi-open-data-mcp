@@ -18,7 +18,7 @@ def test_registry_and_normalization_scaffold_compose(tmp_path: Path) -> None:
         source="sama",
         dataset_id="report.aspx?cid=55",
         content={
-            "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "status_code": 200,
             "content_type": "application/json",
             "body": {"rows": [{"period": "2026-01", "value": 1}]},
@@ -35,10 +35,13 @@ def test_registry_and_normalization_scaffold_compose(tmp_path: Path) -> None:
     assert all(isinstance(item, DatasetDescriptor) for item in bootstrapped_descriptors)
     assert descriptors_by_id["sama-money-supply"].source_locator == "report.aspx?cid=55"
     assert descriptors_by_id["sama-deposits-core"].source_locator == "report.aspx?cid=55"
-    assert descriptors_by_id["sama-pos-weekly"].source_locator == "/en-US/Indices/Pages/POS.aspx"
+    assert (
+        descriptors_by_id["sama-pos-weekly"].source_locator
+        == "/en-US/Statistics/Indices/Pages/POS.aspx"
+    )
     assert (
         descriptors_by_id["sama-money-supply-weekly"].source_locator
-        == "/en-US/Indices/Pages/WeeklyMoneySupply.aspx"
+        == "/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx"
     )
     assert any(item.source == "data-gov-sa" for item in bootstrapped_descriptors)
     assert result.dataset_id == "report.aspx?cid=55"

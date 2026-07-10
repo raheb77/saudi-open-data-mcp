@@ -26,7 +26,7 @@ def test_valid_json_mapping_passes_as_record_derivable() -> None:
         source="sama",
         dataset_locator="report.aspx?cid=55",
         response_metadata=RawResponseMetadata(
-            url="https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            url="https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             status_code=200,
             content_type="application/json",
         ),
@@ -34,7 +34,7 @@ def test_valid_json_mapping_passes_as_record_derivable() -> None:
         raw_body={"rows": [{"period": "2026-01", "value": 1}]},
         canonical_fields={
             "dataset_locator": "report.aspx?cid=55",
-            "response_url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "response_url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "response_status_code": 200,
             "response_content_type": "application/json",
             "structured_body": {"rows": [{"period": "2026-01", "value": 1}]},
@@ -57,7 +57,7 @@ def test_valid_html_mapping_passes_as_limited() -> None:
         source="sama",
         dataset_locator="report.aspx?cid=55",
         response_metadata=RawResponseMetadata(
-            url="https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            url="https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             status_code=200,
             content_type="text/html",
         ),
@@ -65,7 +65,7 @@ def test_valid_html_mapping_passes_as_limited() -> None:
         raw_body="<html><body>official sama page</body></html>",
         canonical_fields={
             "dataset_locator": "report.aspx?cid=55",
-            "response_url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "response_url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "response_status_code": 200,
             "response_content_type": "text/html",
         },
@@ -85,17 +85,17 @@ def test_valid_html_mapping_passes_as_limited() -> None:
 def test_valid_extracted_html_mapping_can_be_record_derivable() -> None:
     mapping_result = FieldMappingResult(
         source="sama",
-        dataset_locator="/en-US/Indices/Pages/POS.aspx",
+        dataset_locator="/en-US/Statistics/Indices/Pages/POS.aspx",
         response_metadata=RawResponseMetadata(
-            url="https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+            url="https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
             status_code=200,
             content_type="text/html",
         ),
         body_kind=MappingBodyKind.HTML,
         raw_body="<html><body>weekly pos summary</body></html>",
         canonical_fields={
-            "dataset_locator": "/en-US/Indices/Pages/POS.aspx",
-            "response_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+            "dataset_locator": "/en-US/Statistics/Indices/Pages/POS.aspx",
+            "response_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
             "response_status_code": 200,
             "response_content_type": "text/html",
             "structured_body": {
@@ -126,7 +126,7 @@ def test_unsupported_json_mapping_passes_as_limited() -> None:
         source="sama",
         dataset_locator="report.aspx?cid=55",
         response_metadata=RawResponseMetadata(
-            url="https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            url="https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             status_code=200,
             content_type="application/json",
         ),
@@ -134,7 +134,7 @@ def test_unsupported_json_mapping_passes_as_limited() -> None:
         raw_body={"summary": {"count": 1}},
         canonical_fields={
             "dataset_locator": "report.aspx?cid=55",
-            "response_url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "response_url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "response_status_code": 200,
             "response_content_type": "application/json",
             "structured_body": {"summary": {"count": 1}},
@@ -239,7 +239,7 @@ def test_inconsistent_mapping_result_fails_validation() -> None:
         source="sama",
         dataset_locator="report.aspx?cid=55",
         response_metadata=RawResponseMetadata(
-            url="https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            url="https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             status_code=200,
             content_type="application/json",
         ),
@@ -247,7 +247,7 @@ def test_inconsistent_mapping_result_fails_validation() -> None:
         raw_body={"rows": []},
         canonical_fields={
             "dataset_locator": "different-locator",
-            "response_url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "response_url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "response_status_code": 200,
             "response_content_type": "application/json",
             "structured_body": {"rows": []},
@@ -266,7 +266,7 @@ def test_missing_required_canonical_fields_fail_validation() -> None:
         source="sama",
         dataset_locator="report.aspx?cid=55",
         response_metadata=RawResponseMetadata(
-            url="https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            url="https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             status_code=200,
             content_type="application/json",
         ),
@@ -274,7 +274,7 @@ def test_missing_required_canonical_fields_fail_validation() -> None:
         raw_body={"rows": []},
         canonical_fields={
             "dataset_locator": "report.aspx?cid=55",
-            "response_url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "response_url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "response_content_type": "application/json",
             "structured_body": {"rows": []},
         },
@@ -292,7 +292,7 @@ def test_invalid_limitation_combinations_fail_validation() -> None:
         source="sama",
         dataset_locator="report.aspx?cid=55",
         response_metadata=RawResponseMetadata(
-            url="https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            url="https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             status_code=200,
             content_type="text/html",
         ),
@@ -300,7 +300,7 @@ def test_invalid_limitation_combinations_fail_validation() -> None:
         raw_body="<html><body>official sama page</body></html>",
         canonical_fields={
             "dataset_locator": "report.aspx?cid=55",
-            "response_url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "response_url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "response_status_code": 200,
             "response_content_type": "text/html",
         },

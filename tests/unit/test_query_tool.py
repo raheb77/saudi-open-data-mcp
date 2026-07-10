@@ -89,11 +89,11 @@ def _pos_weekly_html() -> str:
 
 def _pos_weekly_report_bundle_json() -> dict[str, object]:
     return {
-        "reports_page_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+        "reports_page_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
         "reports": [
             {
                 "report_url": (
-                    "https://www.sama.gov.sa/en-US/Indices/POS_EN/"
+                    "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/"
                     "Weekly_Points_of_Sale_Transactions_Report_04-Apr-2026.pdf"
                 ),
                 "report_text": (
@@ -125,7 +125,7 @@ def _pos_weekly_report_bundle_json() -> dict[str, object]:
             },
             {
                 "report_url": (
-                    "https://www.sama.gov.sa/en-US/Indices/POS_EN/"
+                    "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/"
                     "Weekly_Points_of_Sale_Transactions_Report_28-Mar-2026.pdf"
                 ),
                 "report_text": (
@@ -211,13 +211,13 @@ def _deposits_core_json() -> dict[str, list[dict[str, object]]]:
 
 def _exchange_rates_current_bundle_json() -> dict[str, object]:
     return {
-        "results_page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+        "results_page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
         "current_date_text": "21/03/2026",
         "total_results_count": 2,
         "pages": [
             {
                 "page_number": 1,
-                "page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                "page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                 "body": """
                     <html><body>
                       <select name="ctl00$ctl50$ctl00$ddlCurrencies">
@@ -602,7 +602,7 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_pos_weekly_h
     descriptor = DatasetDescriptor(
         dataset_id="sama-pos-weekly",
         source="sama",
-        source_locator="/en-US/Indices/Pages/POS.aspx",
+        source_locator="/en-US/Statistics/Indices/Pages/POS.aspx",
         title="POS Weekly",
         description="Official weekly point-of-sale reporting published by SAMA.",
         schema_version="0.1.0",
@@ -620,7 +620,7 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_pos_weekly_h
             source="sama",
             dataset_id=descriptor.source_locator,
             content={
-                "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+                "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
                 "status_code": 200,
                 "content_type": "text/html",
                 "body": _pos_weekly_html(),
@@ -644,8 +644,8 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_pos_weekly_h
         "transaction_count": 1000,
         "transaction_value_sar": 150000.0,
         "average_ticket_sar": 150.0,
-        "source_locator": "/en-US/Indices/Pages/POS.aspx",
-        "source_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+        "source_locator": "/en-US/Statistics/Indices/Pages/POS.aspx",
+        "source_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
         "source_period_text": "2026-03-08 to 2026-03-14",
         "source_table_title": "Weekly POS Summary",
     }
@@ -659,7 +659,7 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_pos_weekly_r
     descriptor = DatasetDescriptor(
         dataset_id="sama-pos-weekly",
         source="sama",
-        source_locator="/en-US/Indices/Pages/POS.aspx",
+        source_locator="/en-US/Statistics/Indices/Pages/POS.aspx",
         title="POS Weekly",
         description="Official weekly point-of-sale reporting published by SAMA.",
         schema_version="0.1.0",
@@ -677,7 +677,7 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_pos_weekly_r
             source="sama",
             dataset_id=descriptor.source_locator,
             content={
-                "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+                "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
                 "status_code": 200,
                 "content_type": "application/json",
                 "body": _pos_weekly_report_bundle_json(),
@@ -701,12 +701,12 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_pos_weekly_r
         "transaction_count": 246506000,
         "transaction_value_sar": 14707441000.0,
         "average_ticket_sar": 59.66,
-        "source_locator": "/en-US/Indices/Pages/POS.aspx",
-        "source_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+        "source_locator": "/en-US/Statistics/Indices/Pages/POS.aspx",
+        "source_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
         "source_period_text": "29 Mar,26 - 04 Apr,26",
         "source_table_title": "Table 1: By Activities",
         "source_report_url": (
-            "https://www.sama.gov.sa/en-US/Indices/POS_EN/"
+            "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/"
             "Weekly_Points_of_Sale_Transactions_Report_04-Apr-2026.pdf"
         ),
         "source_release_title": "Weekly Points of Sale Transactions",
@@ -721,7 +721,7 @@ def test_query_dataset_returns_queryable_time_series_records_for_sama_money_supp
     descriptor = DatasetDescriptor(
         dataset_id="sama-money-supply-weekly",
         source="sama",
-        source_locator="/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+        source_locator="/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
         title="Money Supply Weekly",
         description="Official weekly money-supply reporting published by SAMA.",
         schema_version="0.1.0",
@@ -739,7 +739,7 @@ def test_query_dataset_returns_queryable_time_series_records_for_sama_money_supp
             source="sama",
             dataset_id=descriptor.source_locator,
             content={
-                "url": "https://www.sama.gov.sa/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+                "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
                 "status_code": 200,
                 "content_type": "text/html",
                 "body": _money_supply_weekly_html(),
@@ -767,8 +767,8 @@ def test_query_dataset_returns_queryable_time_series_records_for_sama_money_supp
         "monetary_aggregate_code": "m2",
         "monetary_aggregate_name": "M2",
         "amount_sar": 381800.75,
-        "source_locator": "/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
-        "source_url": "https://www.sama.gov.sa/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+        "source_locator": "/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
+        "source_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
         "source_series_name": "M2",
         "source_week_end_text": "2026-03-14",
         "source_table_title": "Weekly Money Supply",
@@ -861,7 +861,7 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_deposits_cor
         "related_monetary_aggregate_name": "M2",
         "amount_sar": 250000.75,
         "source_locator": "report.aspx?cid=55",
-        "source_url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+        "source_url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
         "source_series_name": "Time and Savings Deposits",
         "source_observation_month_text": "2026-03",
     }
@@ -1286,7 +1286,7 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_exchange_rat
     descriptor = DatasetDescriptor(
         dataset_id="sama-exchange-rates-current",
         source="sama",
-        source_locator="/en-US/FinExc/Pages/Currency.aspx",
+        source_locator="/en-US/Currency/FinExc/Pages/Currency.aspx",
         title="Current Exchange Rates",
         description="Daily current exchange-rate quotes.",
         schema_version="0.1.0",
@@ -1310,7 +1310,7 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_exchange_rat
             source="sama",
             dataset_id=descriptor.source_locator,
             content={
-                "url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                 "status_code": 200,
                 "content_type": "application/json",
                 "body": _exchange_rates_current_bundle_json(),
@@ -1341,8 +1341,8 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_exchange_rat
         "quote_currency_code": "SAR",
         "quote_currency_name": "Saudi Riyal",
         "closing_rate_sar": 4.05,
-        "source_locator": "/en-US/FinExc/Pages/Currency.aspx",
-        "source_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+        "source_locator": "/en-US/Currency/FinExc/Pages/Currency.aspx",
+        "source_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
         "source_currency_text": "EURO",
         "source_last_updated_date_text": "21/03/2026",
         "source_page_number": 1,
@@ -1357,7 +1357,7 @@ def test_query_dataset_returns_explicitly_limited_for_legacy_exchange_rates_snap
     descriptor = DatasetDescriptor(
         dataset_id="sama-exchange-rates-current",
         source="sama",
-        source_locator="/en-US/FinExc/Pages/Currency.aspx",
+        source_locator="/en-US/Currency/FinExc/Pages/Currency.aspx",
         title="Current Exchange Rates",
         description="Daily current exchange-rate quotes.",
         schema_version="0.1.0",
@@ -1375,7 +1375,7 @@ def test_query_dataset_returns_explicitly_limited_for_legacy_exchange_rates_snap
             source="sama",
             dataset_id=descriptor.source_locator,
             content={
-                "url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                 "status_code": 200,
                 "content_type": "text/html",
                 "body": "<html><body><h1>Currency Rate</h1></body></html>",
@@ -1404,7 +1404,7 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_repo_rate(
     descriptor = DatasetDescriptor(
         dataset_id="sama-repo-rate",
         source="sama",
-        source_locator="/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+        source_locator="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
         title="Official Repo Rate",
         description="Official SAMA repo rate page.",
         schema_version="0.1.0",
@@ -1422,7 +1422,7 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_repo_rate(
             source="sama",
             dataset_id=descriptor.source_locator,
             content={
-                "url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+                "url": "https://www.sama.gov.sa/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
                 "status_code": 200,
                 "content_type": "text/html",
                 "body": _repo_rate_html(),
@@ -1451,8 +1451,8 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_repo_rate(
         "policy_rate_code": "repo_rate",
         "policy_rate_name": "Official Repo Rate",
         "rate_percent": 4.5,
-        "source_locator": "/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
-        "source_url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+        "source_locator": "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
+        "source_url": "https://www.sama.gov.sa/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
         "source_publish_date_text": "29/10/2025",
         "source_rate_text": "4.5",
         "source_change_points_text": "-25",
@@ -1467,7 +1467,7 @@ def test_query_dataset_marks_observation_recency_not_applicable_for_ad_hoc_datas
     descriptor = DatasetDescriptor(
         dataset_id="sama-repo-rate",
         source="sama",
-        source_locator="/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+        source_locator="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
         title="Official Repo Rate",
         description="Official SAMA repo rate page.",
         schema_version="0.1.0",
@@ -1489,7 +1489,7 @@ def test_query_dataset_marks_observation_recency_not_applicable_for_ad_hoc_datas
             source="sama",
             dataset_id=descriptor.source_locator,
             content={
-                "url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+                "url": "https://www.sama.gov.sa/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
                 "status_code": 200,
                 "content_type": "text/html",
                 "body": _repo_rate_html(),
@@ -1517,7 +1517,7 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_reverse_repo
     descriptor = DatasetDescriptor(
         dataset_id="sama-reverse-repo-rate",
         source="sama",
-        source_locator="/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+        source_locator="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
         title="Reverse Repo Rate",
         description="Official SAMA reverse repo rate page.",
         schema_version="0.1.0",
@@ -1535,7 +1535,7 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_reverse_repo
             source="sama",
             dataset_id=descriptor.source_locator,
             content={
-                "url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+                "url": "https://www.sama.gov.sa/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
                 "status_code": 200,
                 "content_type": "text/html",
                 "body": _reverse_repo_rate_html(),
@@ -1564,8 +1564,8 @@ def test_query_dataset_returns_queryable_canonical_records_for_sama_reverse_repo
         "policy_rate_code": "reverse_repo_rate",
         "policy_rate_name": "Reverse Repo Rate",
         "rate_percent": 4.75,
-        "source_locator": "/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
-        "source_url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+        "source_locator": "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
+        "source_url": "https://www.sama.gov.sa/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
         "source_effective_date_text": "Effective Date: 2026-03-21",
         "source_rate_text": "Rate: 4.75%",
     }
@@ -1637,7 +1637,7 @@ def test_query_dataset_returns_queryable_city_records_for_sama_pos_by_city_bundl
     descriptor = DatasetDescriptor(
         dataset_id="sama-pos-by-city",
         source="sama",
-        source_locator="/en-US/Indices/Pages/POS.aspx",
+        source_locator="/en-US/Statistics/Indices/Pages/POS.aspx",
         title="POS by City",
         description="Official weekly point-of-sale reporting by city published by SAMA.",
         schema_version="0.1.0",
@@ -1655,7 +1655,7 @@ def test_query_dataset_returns_queryable_city_records_for_sama_pos_by_city_bundl
             source="sama",
             dataset_id=descriptor.source_locator,
             content={
-                "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+                "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
                 "status_code": 200,
                 "content_type": "application/json",
                 "body": _pos_weekly_report_bundle_json(),
@@ -1681,10 +1681,10 @@ def test_query_dataset_returns_queryable_city_records_for_sama_pos_by_city_bundl
         "city_name_ar": "الرياض",
         "transaction_count": 78055000,
         "transaction_value_sar": 4970461000.0,
-        "source_locator": "/en-US/Indices/Pages/POS.aspx",
-        "source_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+        "source_locator": "/en-US/Statistics/Indices/Pages/POS.aspx",
+        "source_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
         "source_report_url": (
-            "https://www.sama.gov.sa/en-US/Indices/POS_EN/"
+            "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/"
             "Weekly_Points_of_Sale_Transactions_Report_04-Apr-2026.pdf"
         ),
         "source_period_text": "29 Mar,26 - 04 Apr,26",
@@ -1839,7 +1839,7 @@ def _write_snapshot(
         dataset_id=snapshot_dataset_id,
         content={
             "url": (
-                "https://www.sama.gov.sa/en-US/EconomicReports/Pages/"
+                "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/"
                 f"{snapshot_dataset_id}"
             ),
             "status_code": 200,

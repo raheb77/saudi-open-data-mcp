@@ -36,7 +36,7 @@ _RATE_PATTERNS = (
     re.compile(r"\brate\b\s*:?\s*([0-9][0-9,.\s]*%?)", re.IGNORECASE),
     re.compile(r"([0-9][0-9,.\s]*%)", re.IGNORECASE),
 )
-_HEADER_NORMALIZATION_PATTERN = re.compile(r"[^a-z0-9]+")
+_HEADER_NORMALIZATION_PATTERN = re.compile(r"[^a-z0-9؀-ۿ]+")
 _EFFECTIVE_DATE_HEADER_ALIASES = frozenset(
     {
         "effective date",
@@ -50,10 +50,28 @@ _RATE_HEADER_ALIASES = frozenset(
         "repo rate",
         "reverse repo rate",
         "official repo rate",
+        # The current official policy-rate tables publish the "Rate (%)"
+        # column header only in Arabic, even on the English pages.
+        "معدل",
     }
 )
-_PUBLISH_DATE_HEADER_ALIASES = frozenset({"publish date"})
-_CHANGE_POINTS_HEADER_ALIASES = frozenset({"change points", "change points bps"})
+_PUBLISH_DATE_HEADER_ALIASES = frozenset(
+    {
+        "publish date",
+        # Arabic "Publish Date" header on the current official tables.
+        "تاريخ النشر",
+    }
+)
+_CHANGE_POINTS_HEADER_ALIASES = frozenset(
+    {
+        "change points",
+        "change points bps",
+        # Arabic "Change Points (basis points)" header on the current
+        # official tables.
+        "تغيير النقاط النقاط الأساسية",
+        "تغيير النقاط",
+    }
+)
 _REPO_RATE_PAGE_MARKERS = frozenset({"repo rate", "official repo rate"})
 _REVERSE_REPO_RATE_PAGE_MARKERS = frozenset(
     {"reverse repo rate", "official reverse repo rate"}

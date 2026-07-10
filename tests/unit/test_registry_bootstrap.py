@@ -50,26 +50,29 @@ def test_bootstrap_inserts_expected_initial_descriptors(tmp_path: Path) -> None:
 
     assert set(WAVE_1_HOT_SET_TIER_A_DATASET_IDS).issubset(descriptors_by_id)
     assert set(WAVE_1_HOT_SET_OPTIONAL_DATASET_IDS).issubset(descriptors_by_id)
-    assert descriptors_by_id["sama-pos-weekly"].source_locator == "/en-US/Indices/Pages/POS.aspx"
+    assert (
+        descriptors_by_id["sama-pos-weekly"].source_locator
+        == "/en-US/Statistics/Indices/Pages/POS.aspx"
+    )
     assert (
         descriptors_by_id["sama-money-supply-weekly"].source_locator
-        == "/en-US/Indices/Pages/WeeklyMoneySupply.aspx"
+        == "/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx"
     )
     assert (
         descriptors_by_id["sama-repo-rate"].source_locator
-        == "/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx"
+        == "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx"
     )
     assert (
         descriptors_by_id["sama-reverse-repo-rate"].source_locator
-        == "/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx"
+        == "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx"
     )
     assert descriptors_by_id["sama-deposits-core"].source_locator == "report.aspx?cid=55"
     assert (
         descriptors_by_id["sama-exchange-rates-current"].source_locator
-        == "/en-US/FinExc/Pages/Currency.aspx"
+        == "/en-US/Currency/FinExc/Pages/Currency.aspx"
     )
     assert SAMA_SHARED_SOURCE_LOCATOR_GROUPS == {
-        ("sama", "/en-US/Indices/Pages/POS.aspx"): (
+        ("sama", "/en-US/Statistics/Indices/Pages/POS.aspx"): (
             "sama-pos-by-city",
             "sama-pos-weekly",
         ),

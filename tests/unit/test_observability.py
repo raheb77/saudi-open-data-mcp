@@ -250,7 +250,7 @@ async def test_preview_tool_emits_completion_logs_and_metrics(
                 source="sama",
                 dataset_id=dataset_id,
                 content={
-                    "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+                    "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
                     "status_code": 200,
                     "content_type": "application/json",
                     "body": {"rows": [{"period": "2026-01", "value": 1}]},
@@ -347,7 +347,7 @@ async def test_preview_tool_emits_snapshot_write_failure_logs_and_metrics(
                 source="sama",
                 dataset_id=dataset_id,
                 content={
-                    "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+                    "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
                     "status_code": 200,
                     "content_type": "application/json",
                     "body": {"rows": [{"period": "2026-01", "value": 1}]},
@@ -411,7 +411,7 @@ async def test_preview_tool_emits_local_snapshot_metrics(tmp_path: Path) -> None
             source="sama",
             dataset_id="report.aspx?cid=55",
             content={
-                "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+                "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
                 "status_code": 200,
                 "content_type": "application/json",
                 "body": {"rows": [{"period": "2026-01", "value": 1}]},
@@ -449,7 +449,7 @@ async def test_preview_tool_emits_stale_fallback_metrics(tmp_path: Path) -> None
             source="sama",
             dataset_id="report.aspx?cid=55",
             content={
-                "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+                "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
                 "status_code": 200,
                 "content_type": "application/json",
                 "body": {"rows": [{"period": "2025-12", "value": 1}]},
@@ -495,7 +495,7 @@ async def test_preview_tool_emits_rate_limited_metrics(tmp_path: Path) -> None:
                 source="sama",
                 dataset_id=dataset_id,
                 content={
-                    "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+                    "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
                     "status_code": 200,
                     "content_type": "application/json",
                     "body": {"rows": [{"period": "2026-01", "value": 1}]},

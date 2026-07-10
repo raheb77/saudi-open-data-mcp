@@ -17,7 +17,7 @@ def test_json_raw_payload_produces_record_derivable_pipeline_result() -> None:
         source="sama",
         dataset_id="report.aspx?cid=55",
         content={
-            "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "status_code": 200,
             "content_type": "application/json",
             "body": {"rows": [{"period": "2026-01", "value": 1}]},
@@ -42,7 +42,7 @@ def test_html_raw_payload_produces_limited_pipeline_result() -> None:
         source="sama",
         dataset_id="report.aspx?cid=55",
         content={
-            "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "status_code": 200,
             "content_type": "text/html",
             "body": "<html><body>official sama page</body></html>",
@@ -61,9 +61,9 @@ def test_html_raw_payload_produces_limited_pipeline_result() -> None:
 def test_sama_pos_weekly_html_with_canonical_dataset_id_produces_queryable_records() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/POS.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/POS.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": """
@@ -94,7 +94,7 @@ def test_sama_pos_weekly_html_with_canonical_dataset_id_produces_queryable_recor
     assert result.status is NormalizationPipelineStatus.RECORD_DERIVABLE
     assert result.failure is None
     assert len(result.records) == 1
-    assert result.records[0].dataset_id == "/en-US/Indices/Pages/POS.aspx"
+    assert result.records[0].dataset_id == "/en-US/Statistics/Indices/Pages/POS.aspx"
     assert result.records[0].fields["week_start_date"] == "2026-03-01"
     assert result.records[0].fields["week_end_date"] == "2026-03-07"
     assert result.records[0].fields["transaction_count"] == 1234
@@ -104,17 +104,17 @@ def test_sama_pos_weekly_html_with_canonical_dataset_id_produces_queryable_recor
 def test_sama_pos_weekly_json_report_bundle_produces_queryable_records() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/POS.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/POS.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "reports_page_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+                "reports_page_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
                 "reports": [
                     {
                         "report_url": (
-                            "https://www.sama.gov.sa/en-US/Indices/POS_EN/"
+                            "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/"
                             "Weekly_Points_of_Sale_Transactions_Report_04-Apr-2026.pdf"
                         ),
                         "report_text": (
@@ -141,7 +141,7 @@ def test_sama_pos_weekly_json_report_bundle_produces_queryable_records() -> None
     assert result.status is NormalizationPipelineStatus.RECORD_DERIVABLE
     assert result.failure is None
     assert len(result.records) == 4
-    assert result.records[0].dataset_id == "/en-US/Indices/Pages/POS.aspx"
+    assert result.records[0].dataset_id == "/en-US/Statistics/Indices/Pages/POS.aspx"
     assert result.records[-1].fields["week_start_date"] == "2026-03-29"
     assert result.records[-1].fields["week_end_date"] == "2026-04-04"
     assert result.records[-1].fields["transaction_count"] == 246506000
@@ -151,9 +151,9 @@ def test_sama_pos_weekly_json_report_bundle_produces_queryable_records() -> None
 def test_sama_money_supply_weekly_html_produces_time_series_records() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": """
@@ -186,7 +186,7 @@ def test_sama_money_supply_weekly_html_produces_time_series_records() -> None:
     assert result.status is NormalizationPipelineStatus.RECORD_DERIVABLE
     assert result.failure is None
     assert len(result.records) == 3
-    assert result.records[0].dataset_id == "/en-US/Indices/Pages/WeeklyMoneySupply.aspx"
+    assert result.records[0].dataset_id == "/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx"
     assert result.records[0].fields["week_end_date"] == "2026-03-07"
     assert result.records[0].fields["monetary_aggregate_code"] == "m0"
     assert result.records[0].fields["amount_sar"] == 120000.5
@@ -195,19 +195,19 @@ def test_sama_money_supply_weekly_html_produces_time_series_records() -> None:
 def test_sama_exchange_rates_current_html_produces_queryable_quote_records() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/FinExc/Pages/Currency.aspx",
+        dataset_id="/en-US/Currency/FinExc/Pages/Currency.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "results_page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                "results_page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                 "current_date_text": "21/03/2026",
                 "total_results_count": 2,
                 "pages": [
                     {
                         "page_number": 1,
-                        "page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                        "page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                         "body": """
                             <html><body>
                               <select name="ctl00$ctl50$ctl00$ddlCurrencies">
@@ -247,7 +247,7 @@ def test_sama_exchange_rates_current_html_produces_queryable_quote_records() -> 
     assert result.status is NormalizationPipelineStatus.RECORD_DERIVABLE
     assert result.failure is None
     assert len(result.records) == 2
-    assert result.records[0].dataset_id == "/en-US/FinExc/Pages/Currency.aspx"
+    assert result.records[0].dataset_id == "/en-US/Currency/FinExc/Pages/Currency.aspx"
     assert result.records[0].fields["as_of_date"] == "2026-03-21"
     assert result.records[0].fields["currency_code"] == "USD"
     assert result.records[0].fields["quote_currency_code"] == "SAR"
@@ -257,19 +257,19 @@ def test_sama_exchange_rates_current_html_produces_queryable_quote_records() -> 
 def test_sama_exchange_rates_current_invalid_quote_value_produces_limited_result() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/FinExc/Pages/Currency.aspx",
+        dataset_id="/en-US/Currency/FinExc/Pages/Currency.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "results_page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                "results_page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                 "current_date_text": "21/03/2026",
                 "total_results_count": 1,
                 "pages": [
                     {
                         "page_number": 1,
-                        "page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                        "page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                         "body": """
                             <html><body>
                               <select name="ctl00$ctl50$ctl00$ddlCurrencies">
@@ -312,9 +312,12 @@ def test_sama_exchange_rates_current_invalid_quote_value_produces_limited_result
 def test_sama_repo_rate_html_produces_queryable_policy_rate_record() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+        dataset_id="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+            "url": (
+                "https://www.sama.gov.sa"
+                "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx"
+            ),
             "status_code": 200,
             "content_type": "text/html",
             "body": """
@@ -348,7 +351,9 @@ def test_sama_repo_rate_html_produces_queryable_policy_rate_record() -> None:
     assert result.status is NormalizationPipelineStatus.RECORD_DERIVABLE
     assert result.failure is None
     assert len(result.records) == 2
-    assert result.records[0].dataset_id == "/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx"
+    assert result.records[0].dataset_id == (
+        "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx"
+    )
     assert result.records[0].fields["effective_date"] == "2025-12-10"
     assert result.records[0].fields["policy_rate_code"] == "repo_rate"
     assert result.records[0].fields["rate_percent"] == 4.25
@@ -358,9 +363,12 @@ def test_sama_repo_rate_html_produces_queryable_policy_rate_record() -> None:
 def test_sama_reverse_repo_rate_html_produces_queryable_policy_rate_record() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+        dataset_id="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+            "url": (
+                "https://www.sama.gov.sa"
+                "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx"
+            ),
             "status_code": 200,
             "content_type": "text/html",
             "body": """
@@ -394,7 +402,9 @@ def test_sama_reverse_repo_rate_html_produces_queryable_policy_rate_record() -> 
     assert result.status is NormalizationPipelineStatus.RECORD_DERIVABLE
     assert result.failure is None
     assert len(result.records) == 2
-    assert result.records[0].dataset_id == "/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx"
+    assert result.records[0].dataset_id == (
+        "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx"
+    )
     assert result.records[0].fields["effective_date"] == "2025-12-10"
     assert result.records[0].fields["policy_rate_code"] == "reverse_repo_rate"
     assert result.records[0].fields["rate_percent"] == 3.75
@@ -406,7 +416,7 @@ def test_sama_deposits_core_json_produces_queryable_monthly_bundle_records() -> 
         source="sama",
         dataset_id="report.aspx?cid=55",
         content={
-            "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
@@ -685,7 +695,7 @@ def test_unsupported_json_shape_produces_limited_pipeline_result_without_records
         source="sama",
         dataset_id="report.aspx?cid=55",
         content={
-            "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "status_code": 200,
             "content_type": "application/json",
             "body": {"summary": {"count": 1}},
@@ -706,7 +716,7 @@ def test_invalid_raw_payload_content_fails_explicitly_at_mapping_stage() -> None
         source="sama",
         dataset_id="report.aspx?cid=55",
         content={
-            "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "status_code": 200,
             "content_type": "application/json",
         },
@@ -751,7 +761,7 @@ def test_invalid_validated_state_fails_explicitly_at_validation_stage(
         source="sama",
         dataset_id="report.aspx?cid=55",
         content={
-            "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "status_code": 200,
             "content_type": "application/json",
             "body": {"rows": []},

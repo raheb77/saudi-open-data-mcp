@@ -60,7 +60,7 @@ def test_json_raw_payload_maps_to_structured_field_mapping_result() -> None:
         source="sama",
         dataset_id="report.aspx?cid=55",
         content={
-            "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "status_code": 200,
             "content_type": "application/json",
             "body": {"rows": [{"period": "2026-01", "value": 1}]},
@@ -79,9 +79,9 @@ def test_json_raw_payload_maps_to_structured_field_mapping_result() -> None:
 def test_legacy_exchange_rates_html_snapshot_is_explicitly_incompatible() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/FinExc/Pages/Currency.aspx",
+        dataset_id="/en-US/Currency/FinExc/Pages/Currency.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": "<html><body><h1>Currency Rate</h1></body></html>",
@@ -106,19 +106,19 @@ def test_legacy_exchange_rates_html_snapshot_is_explicitly_incompatible() -> Non
 def test_future_snapshot_storage_schema_version_is_explicitly_incompatible() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/FinExc/Pages/Currency.aspx",
+        dataset_id="/en-US/Currency/FinExc/Pages/Currency.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "results_page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                "results_page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                 "current_date_text": "21/03/2026",
                 "total_results_count": 1,
                 "pages": [
                     {
                         "page_number": 1,
-                        "page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                        "page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                         "body": "<html></html>",
                     }
                 ],
@@ -142,18 +142,18 @@ def test_future_snapshot_storage_schema_version_is_explicitly_incompatible() -> 
     )
     assert result.response_metadata.status_code == 200
     assert result.canonical_fields == {
-        "dataset_locator": "/en-US/FinExc/Pages/Currency.aspx",
-        "response_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+        "dataset_locator": "/en-US/Currency/FinExc/Pages/Currency.aspx",
+        "response_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
         "response_status_code": 200,
         "response_content_type": "application/json",
         "structured_body": {
-            "results_page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+            "results_page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
             "current_date_text": "21/03/2026",
             "total_results_count": 1,
             "pages": [
                 {
                     "page_number": 1,
-                    "page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                    "page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                     "body": "<html></html>",
                 }
             ],
@@ -166,7 +166,7 @@ def test_html_raw_payload_maps_to_limited_explicit_result() -> None:
         source="sama",
         dataset_id="report.aspx?cid=55",
         content={
-            "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "status_code": 200,
             "content_type": "text/html",
             "body": "<html><body>official sama page</body></html>",
@@ -183,7 +183,7 @@ def test_html_raw_payload_maps_to_limited_explicit_result() -> None:
     )
     assert result.canonical_fields == {
         "dataset_locator": "report.aspx?cid=55",
-        "response_url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+        "response_url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
         "response_status_code": 200,
         "response_content_type": "text/html",
     }
@@ -192,9 +192,9 @@ def test_html_raw_payload_maps_to_limited_explicit_result() -> None:
 def test_sama_pos_weekly_html_can_map_to_structured_weekly_rows() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/POS.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/POS.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": """
@@ -231,8 +231,8 @@ def test_sama_pos_weekly_html_can_map_to_structured_weekly_rows() -> None:
                 "transaction_count": 1234,
                 "transaction_value_sar": 246800.0,
                 "average_ticket_sar": 200.0,
-                "source_locator": "/en-US/Indices/Pages/POS.aspx",
-                "source_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+                "source_locator": "/en-US/Statistics/Indices/Pages/POS.aspx",
+                "source_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
                 "source_period_text": "2026-03-01 to 2026-03-07",
                 "source_table_title": "Weekly POS Summary",
             }
@@ -243,9 +243,9 @@ def test_sama_pos_weekly_html_can_map_to_structured_weekly_rows() -> None:
 def test_sama_pos_weekly_html_without_supported_table_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/POS.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/POS.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": "<html><body><p>No supported weekly table</p></body></html>",
@@ -266,9 +266,9 @@ def test_sama_pos_weekly_html_without_supported_table_remains_limited() -> None:
 def test_sama_pos_weekly_html_with_reversed_period_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/POS.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/POS.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": """
@@ -306,17 +306,17 @@ def test_sama_pos_weekly_html_with_reversed_period_remains_limited() -> None:
 def test_sama_pos_weekly_json_report_bundle_can_map_to_structured_weekly_rows() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/POS.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/POS.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "reports_page_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+                "reports_page_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
                 "reports": [
                     {
                         "report_url": (
-                            "https://www.sama.gov.sa/en-US/Indices/POS_EN/"
+                            "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/"
                             "Weekly_Points_of_Sale_Transactions_Report_04-Apr-2026.pdf"
                         ),
                         "report_text": (
@@ -349,12 +349,12 @@ def test_sama_pos_weekly_json_report_bundle_can_map_to_structured_weekly_rows() 
         "transaction_count": 246506000,
         "transaction_value_sar": 14707441000.0,
         "average_ticket_sar": 59.66,
-        "source_locator": "/en-US/Indices/Pages/POS.aspx",
-        "source_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+        "source_locator": "/en-US/Statistics/Indices/Pages/POS.aspx",
+        "source_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
         "source_period_text": "29 Mar,26 - 04 Apr,26",
         "source_table_title": "Table 1: By Activities",
         "source_report_url": (
-            "https://www.sama.gov.sa/en-US/Indices/POS_EN/"
+            "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/"
             "Weekly_Points_of_Sale_Transactions_Report_04-Apr-2026.pdf"
         ),
         "source_release_title": "Weekly Points of Sale Transactions",
@@ -364,13 +364,13 @@ def test_sama_pos_weekly_json_report_bundle_can_map_to_structured_weekly_rows() 
 def test_sama_pos_weekly_json_bundle_without_supported_report_text_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/POS.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/POS.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "reports_page_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+                "reports_page_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
                 "reports": [
                     {
                         "report_url": "https://www.sama.gov.sa/report.pdf",
@@ -395,13 +395,13 @@ def test_sama_pos_weekly_json_bundle_without_supported_report_text_remains_limit
 def test_sama_pos_weekly_json_bundle_without_thousand_units_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/POS.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/POS.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "reports_page_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+                "reports_page_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
                 "reports": [
                     {
                         "report_url": "https://www.sama.gov.sa/report.pdf",
@@ -433,13 +433,13 @@ def test_sama_pos_weekly_json_bundle_without_thousand_units_remains_limited() ->
 def test_sama_pos_weekly_json_bundle_with_partial_report_failure_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/POS.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/POS.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "reports_page_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+                "reports_page_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
                 "reports": [
                     {
                         "report_url": "https://www.sama.gov.sa/valid-report.pdf",
@@ -477,13 +477,13 @@ def test_sama_pos_weekly_json_bundle_with_partial_report_failure_remains_limited
 def test_sama_pos_weekly_json_bundle_with_conflicting_duplicate_period_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/POS.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/POS.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "reports_page_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+                "reports_page_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
                 "reports": [
                     {
                         "report_url": "https://www.sama.gov.sa/weekly-1.pdf",
@@ -527,16 +527,16 @@ def test_sama_pos_weekly_json_bundle_with_conflicting_duplicate_period_remains_l
 def test_sama_pos_by_city_json_report_bundle_can_map_to_structured_city_rows() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/POS.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/POS.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "reports_page_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+                "reports_page_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
                 "reports": [
                     {
-                        "report_url": "https://www.sama.gov.sa/en-US/Indices/POS_EN/report.pdf",
+                        "report_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/report.pdf",
                         "report_text": (
                             "Weekly Points of Sale Transactions\n"
                             "Table 2.1: By Cities\n"
@@ -577,9 +577,9 @@ def test_sama_pos_by_city_json_report_bundle_can_map_to_structured_city_rows() -
         "city_name_ar": "جدة",
         "transaction_count": 28197000,
         "transaction_value_sar": 2421418000.0,
-        "source_locator": "/en-US/Indices/Pages/POS.aspx",
-        "source_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
-        "source_report_url": "https://www.sama.gov.sa/en-US/Indices/POS_EN/report.pdf",
+        "source_locator": "/en-US/Statistics/Indices/Pages/POS.aspx",
+        "source_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
+        "source_report_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/report.pdf",
         "source_period_text": "8 Mar,26 - 14 Mar,26",
         "source_table_title": "Table 2.2: By Cities",
         "source_release_title": "Weekly Points of Sale Transactions",
@@ -591,9 +591,9 @@ def test_sama_pos_by_city_json_report_bundle_can_map_to_structured_city_rows() -
         "city_name_ar": "الرياض",
         "transaction_count": 78055000,
         "transaction_value_sar": 4970461000.0,
-        "source_locator": "/en-US/Indices/Pages/POS.aspx",
-        "source_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
-        "source_report_url": "https://www.sama.gov.sa/en-US/Indices/POS_EN/report.pdf",
+        "source_locator": "/en-US/Statistics/Indices/Pages/POS.aspx",
+        "source_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
+        "source_report_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/report.pdf",
         "source_period_text": "29 Mar,26 - 04 Apr,26",
         "source_table_title": "Table 2.1: By Cities",
         "source_release_title": "Weekly Points of Sale Transactions",
@@ -603,16 +603,16 @@ def test_sama_pos_by_city_json_report_bundle_can_map_to_structured_city_rows() -
 def test_sama_pos_by_city_json_bundle_without_both_city_tables_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/POS.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/POS.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "reports_page_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+                "reports_page_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
                 "reports": [
                     {
-                        "report_url": "https://www.sama.gov.sa/en-US/Indices/POS_EN/report.pdf",
+                        "report_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/report.pdf",
                         "report_text": (
                             "Weekly Points of Sale Transactions\n"
                             "Table 2.1: By Cities\n"
@@ -643,16 +643,16 @@ def test_sama_pos_by_city_json_bundle_without_both_city_tables_remains_limited()
 def test_sama_pos_by_city_json_bundle_with_conflicting_duplicate_rows_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/POS.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/POS.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "reports_page_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+                "reports_page_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
                 "reports": [
                     {
-                        "report_url": "https://www.sama.gov.sa/en-US/Indices/POS_EN/report-1.pdf",
+                        "report_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/report-1.pdf",
                         "report_text": (
                             "Weekly Points of Sale Transactions\n"
                             "Table 2.1: By Cities\n"
@@ -672,7 +672,7 @@ def test_sama_pos_by_city_json_bundle_with_conflicting_duplicate_rows_remains_li
                         ),
                     },
                     {
-                        "report_url": "https://www.sama.gov.sa/en-US/Indices/POS_EN/report-2.pdf",
+                        "report_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/report-2.pdf",
                         "report_text": (
                             "Weekly Points of Sale Transactions\n"
                             "Table 2.1: By Cities\n"
@@ -711,9 +711,9 @@ def test_sama_pos_by_city_json_bundle_with_conflicting_duplicate_rows_remains_li
 def test_sama_money_supply_weekly_html_can_map_to_structured_weekly_rows() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": """
@@ -754,8 +754,8 @@ def test_sama_money_supply_weekly_html_can_map_to_structured_weekly_rows() -> No
                 "monetary_aggregate_code": "m0",
                 "monetary_aggregate_name": "M0",
                 "amount_sar": 120000.5,
-                "source_locator": "/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
-                "source_url": "https://www.sama.gov.sa/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+                "source_locator": "/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
+                "source_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
                 "source_series_name": "M0",
                 "source_week_end_text": "2026-03-07",
                 "source_table_title": "Weekly Money Supply",
@@ -765,8 +765,8 @@ def test_sama_money_supply_weekly_html_can_map_to_structured_weekly_rows() -> No
                 "monetary_aggregate_code": "m1",
                 "monetary_aggregate_name": "M1",
                 "amount_sar": 245300.75,
-                "source_locator": "/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
-                "source_url": "https://www.sama.gov.sa/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+                "source_locator": "/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
+                "source_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
                 "source_series_name": "M1",
                 "source_week_end_text": "2026-03-07",
                 "source_table_title": "Weekly Money Supply",
@@ -776,8 +776,8 @@ def test_sama_money_supply_weekly_html_can_map_to_structured_weekly_rows() -> No
                 "monetary_aggregate_code": "m2",
                 "monetary_aggregate_name": "M2",
                 "amount_sar": 380450.0,
-                "source_locator": "/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
-                "source_url": "https://www.sama.gov.sa/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+                "source_locator": "/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
+                "source_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
                 "source_series_name": "M2",
                 "source_week_end_text": "2026-03-07",
                 "source_table_title": "Weekly Money Supply",
@@ -789,9 +789,9 @@ def test_sama_money_supply_weekly_html_can_map_to_structured_weekly_rows() -> No
 def test_sama_money_supply_weekly_html_without_supported_table_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+        dataset_id="/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": "<html><body><p>No supported money-supply table</p></body></html>",
@@ -815,19 +815,19 @@ def test_sama_money_supply_weekly_html_without_supported_table_remains_limited()
 def test_sama_exchange_rates_current_json_bundle_can_map_to_realistic_quote_rows() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/FinExc/Pages/Currency.aspx",
+        dataset_id="/en-US/Currency/FinExc/Pages/Currency.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "results_page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                "results_page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                 "current_date_text": "21/03/2026",
                 "total_results_count": 3,
                 "pages": [
                     {
                         "page_number": 1,
-                        "page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                        "page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                         "body": """
                             <html><body>
                               <select name="ctl00$ctl50$ctl00$ddlCurrencies">
@@ -860,7 +860,7 @@ def test_sama_exchange_rates_current_json_bundle_can_map_to_realistic_quote_rows
                     },
                     {
                         "page_number": 2,
-                        "page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                        "page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                         "body": """
                             <html><body>
                               <select name="ctl00$ctl50$ctl00$ddlCurrencies">
@@ -908,8 +908,8 @@ def test_sama_exchange_rates_current_json_bundle_can_map_to_realistic_quote_rows
                 "quote_currency_code": "SAR",
                 "quote_currency_name": "Saudi Riyal",
                 "closing_rate_sar": 3.75,
-                "source_locator": "/en-US/FinExc/Pages/Currency.aspx",
-                "source_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                "source_locator": "/en-US/Currency/FinExc/Pages/Currency.aspx",
+                "source_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                 "source_currency_text": "US DOLLAR",
                 "source_last_updated_date_text": "21/03/2026",
                 "source_page_number": 1,
@@ -921,8 +921,8 @@ def test_sama_exchange_rates_current_json_bundle_can_map_to_realistic_quote_rows
                 "quote_currency_code": "SAR",
                 "quote_currency_name": "Saudi Riyal",
                 "closing_rate_sar": 4.05,
-                "source_locator": "/en-US/FinExc/Pages/Currency.aspx",
-                "source_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                "source_locator": "/en-US/Currency/FinExc/Pages/Currency.aspx",
+                "source_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                 "source_currency_text": "EURO",
                 "source_last_updated_date_text": "21/03/2026",
                 "source_page_number": 1,
@@ -934,8 +934,8 @@ def test_sama_exchange_rates_current_json_bundle_can_map_to_realistic_quote_rows
                 "quote_currency_code": "SAR",
                 "quote_currency_name": "Saudi Riyal",
                 "closing_rate_sar": 0.0253,
-                "source_locator": "/en-US/FinExc/Pages/Currency.aspx",
-                "source_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                "source_locator": "/en-US/Currency/FinExc/Pages/Currency.aspx",
+                "source_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                 "source_currency_text": "JAPANESE YEN",
                 "source_last_updated_date_text": "21/03/2026",
                 "source_page_number": 2,
@@ -947,9 +947,9 @@ def test_sama_exchange_rates_current_json_bundle_can_map_to_realistic_quote_rows
 def test_sama_exchange_rates_current_html_without_full_pagination_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/FinExc/Pages/Currency.aspx",
+        dataset_id="/en-US/Currency/FinExc/Pages/Currency.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": """
@@ -1000,19 +1000,19 @@ def test_sama_exchange_rates_current_html_without_full_pagination_remains_limite
 def test_sama_exchange_rates_current_json_bundle_with_unmapped_currency_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/FinExc/Pages/Currency.aspx",
+        dataset_id="/en-US/Currency/FinExc/Pages/Currency.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "results_page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                "results_page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                 "current_date_text": "21/03/2026",
                 "total_results_count": 1,
                 "pages": [
                     {
                         "page_number": 1,
-                        "page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                        "page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                         "body": """
                             <html><body>
                               <select name="ctl00$ctl50$ctl00$ddlCurrencies">
@@ -1057,19 +1057,19 @@ def test_sama_exchange_rates_current_json_bundle_with_unmapped_currency_remains_
 def test_sama_exchange_rates_current_json_bundle_with_non_positive_rate_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/FinExc/Pages/Currency.aspx",
+        dataset_id="/en-US/Currency/FinExc/Pages/Currency.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "results_page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                "results_page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                 "current_date_text": "21/03/2026",
                 "total_results_count": 1,
                 "pages": [
                     {
                         "page_number": 1,
-                        "page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                        "page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                         "body": """
                             <html><body>
                               <select name="ctl00$ctl50$ctl00$ddlCurrencies">
@@ -1115,9 +1115,9 @@ def test_sama_exchange_rates_current_json_bundle_with_non_positive_rate_remains_
 def test_sama_repo_rate_html_can_map_to_structured_policy_rate_rows() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+        dataset_id="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+            "url": "https://www.sama.gov.sa/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": """
@@ -1160,8 +1160,8 @@ def test_sama_repo_rate_html_can_map_to_structured_policy_rate_rows() -> None:
                 "policy_rate_code": "repo_rate",
                 "policy_rate_name": "Official Repo Rate",
                 "rate_percent": 4.25,
-                "source_locator": "/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
-                "source_url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+                "source_locator": "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
+                "source_url": "https://www.sama.gov.sa/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
                 "source_publish_date_text": "10/12/2025",
                 "source_rate_text": "4.25",
                 "source_change_points_text": "-25",
@@ -1171,8 +1171,8 @@ def test_sama_repo_rate_html_can_map_to_structured_policy_rate_rows() -> None:
                 "policy_rate_code": "repo_rate",
                 "policy_rate_name": "Official Repo Rate",
                 "rate_percent": 4.5,
-                "source_locator": "/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
-                "source_url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+                "source_locator": "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
+                "source_url": "https://www.sama.gov.sa/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
                 "source_publish_date_text": "29/10/2025",
                 "source_rate_text": "4.5",
                 "source_change_points_text": "-25",
@@ -1184,9 +1184,9 @@ def test_sama_repo_rate_html_can_map_to_structured_policy_rate_rows() -> None:
 def test_sama_reverse_repo_rate_html_can_map_to_structured_policy_rate_rows() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+        dataset_id="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+            "url": "https://www.sama.gov.sa/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": """
@@ -1232,8 +1232,13 @@ def test_sama_reverse_repo_rate_html_can_map_to_structured_policy_rate_rows() ->
                 "policy_rate_code": "reverse_repo_rate",
                 "policy_rate_name": "Reverse Repo Rate",
                 "rate_percent": 3.75,
-                "source_locator": "/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
-                "source_url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+                "source_locator": (
+                    "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx"
+                ),
+                "source_url": (
+                    "https://www.sama.gov.sa"
+                    "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx"
+                ),
                 "source_publish_date_text": "10/12/2025",
                 "source_rate_text": "3.75",
                 "source_change_points_text": "-25",
@@ -1243,8 +1248,13 @@ def test_sama_reverse_repo_rate_html_can_map_to_structured_policy_rate_rows() ->
                 "policy_rate_code": "reverse_repo_rate",
                 "policy_rate_name": "Reverse Repo Rate",
                 "rate_percent": 4.0,
-                "source_locator": "/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
-                "source_url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+                "source_locator": (
+                    "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx"
+                ),
+                "source_url": (
+                    "https://www.sama.gov.sa"
+                    "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx"
+                ),
                 "source_publish_date_text": "29/10/2025",
                 "source_rate_text": "4",
                 "source_change_points_text": "-25",
@@ -1256,9 +1266,9 @@ def test_sama_reverse_repo_rate_html_can_map_to_structured_policy_rate_rows() ->
 def test_sama_policy_rate_html_without_supported_text_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+        dataset_id="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+            "url": "https://www.sama.gov.sa/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": "<html><body><p>Official Repo Rate page</p></body></html>",
@@ -1279,9 +1289,9 @@ def test_sama_policy_rate_html_without_supported_text_remains_limited() -> None:
 def test_sama_repo_rate_html_with_incomplete_history_row_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+        dataset_id="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+            "url": "https://www.sama.gov.sa/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": """
@@ -1321,9 +1331,9 @@ def test_sama_repo_rate_html_with_incomplete_history_row_remains_limited() -> No
 def test_sama_repo_rate_html_with_implausible_rate_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+        dataset_id="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+            "url": "https://www.sama.gov.sa/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": """
@@ -1361,9 +1371,9 @@ def test_sama_repo_rate_html_with_implausible_rate_remains_limited() -> None:
 def test_sama_reverse_repo_rate_html_with_incomplete_history_row_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+        dataset_id="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+            "url": "https://www.sama.gov.sa/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": """
@@ -1402,9 +1412,9 @@ def test_sama_reverse_repo_rate_html_with_incomplete_history_row_remains_limited
 def test_sama_reverse_repo_rate_html_with_implausible_rate_remains_limited() -> None:
     raw_payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+        dataset_id="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+            "url": "https://www.sama.gov.sa/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": """
@@ -1443,7 +1453,7 @@ def test_sama_deposits_core_json_can_map_to_structured_monthly_bundle_rows() -> 
         source="sama",
         dataset_id="report.aspx?cid=55",
         content={
-            "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
@@ -1484,7 +1494,7 @@ def test_sama_deposits_core_json_can_map_to_structured_monthly_bundle_rows() -> 
                 "related_monetary_aggregate_name": "M1",
                 "amount_sar": 123400.5,
                 "source_locator": "report.aspx?cid=55",
-                "source_url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+                "source_url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
                 "source_series_name": "Demand Deposits",
                 "source_observation_month_text": "2026-03",
             },
@@ -1496,7 +1506,7 @@ def test_sama_deposits_core_json_can_map_to_structured_monthly_bundle_rows() -> 
                 "related_monetary_aggregate_name": "M2",
                 "amount_sar": 250000.75,
                 "source_locator": "report.aspx?cid=55",
-                "source_url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+                "source_url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
                 "source_series_name": "Time and Savings Deposits",
                 "source_observation_month_text": "2026-03",
             },
@@ -1508,7 +1518,7 @@ def test_sama_deposits_core_json_can_map_to_structured_monthly_bundle_rows() -> 
                 "related_monetary_aggregate_name": "M3",
                 "amount_sar": 380500.0,
                 "source_locator": "report.aspx?cid=55",
-                "source_url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+                "source_url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
                 "source_series_name": "Other Quasi-Money Deposits",
                 "source_observation_month_text": "2026-03",
             },
@@ -1521,7 +1531,7 @@ def test_sama_deposits_core_json_without_supported_component_rows_remains_limite
         source="sama",
         dataset_id="report.aspx?cid=55",
         content={
-            "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "status_code": 200,
             "content_type": "application/json",
             "body": {"rows": [{"month": "2026-03", "series": "Loans", "value": 10}]},
@@ -2460,7 +2470,7 @@ def test_field_mapping_rejects_incomplete_raw_payload_content() -> None:
         source="sama",
         dataset_id="report.aspx?cid=55",
         content={
-            "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "status_code": 200,
             "content_type": "application/json",
         },
@@ -2475,7 +2485,7 @@ def test_field_mapping_rejects_invalid_content_type_body_combinations() -> None:
         source="sama",
         dataset_id="report.aspx?cid=55",
         content={
-            "url": "https://www.sama.gov.sa/en-US/EconomicReports/Pages/report.aspx?cid=55",
+            "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/report.aspx?cid=55",
             "status_code": 200,
             "content_type": "application/json",
             "body": "<html>not json</html>",
