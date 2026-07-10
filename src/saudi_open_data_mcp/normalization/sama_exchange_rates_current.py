@@ -96,7 +96,14 @@ def extract_sama_exchange_rates_current_rows_from_json(
     source_locator: str,
     source_url: str,
 ) -> list[dict[str, Any]] | None:
-    """Extract canonical current quote rows from a connector-built page bundle."""
+    """Extract canonical current quote rows from a connector-built bundle."""
+
+    if isinstance(body.get("rows"), list):
+        return _extract_from_api_row_bundle(
+            body,
+            source_locator=source_locator,
+            source_url=source_url,
+        )
 
     pages = body.get("pages")
     if not isinstance(pages, list) or not pages:
@@ -161,6 +168,77 @@ def extract_sama_exchange_rates_current_rows_from_json(
         return None
     if bundle_date is None:
         return None
+
+    return combined_rows
+
+
+def _extract_from_api_row_bundle(
+    body: dict[str, Any],
+    *,
+    source_locator: str,
+    source_url: str,
+) -> list[dict[str, Any]] | None:
+    """Extract canonical current quote rows from the official portal API bundle."""
+
+    rows = body.get("rows")
+    if not isinstance(rows, list) or not rows:
+        return None
+
+    bundle_date = _resolve_bundle_date(body.get("current_date_text"))
+    if bundle_date is None:
+        return None
+
+    expected_total = _resolve_expected_total(body.get("total_results_count"))
+    if expected_total is None or expected_total != len(rows):
+        return None
+
+    combined_rows: list[dict[str, Any]] = []
+    seen_currency_codes: set[str] = set()
+
+    for row in rows:
+        if not isinstance(row, dict):
+            return None
+
+        source_currency_code_text = row.get("CurrencyCode")
+        currency_name = row.get("Title")
+        closing_rate = row.get("CurrencyRate")
+        source_currency_date_text = row.get("CurrencyDate")
+        if (
+            not isinstance(source_currency_code_text, str)
+            or not isinstance(currency_name, str)
+            or not currency_name.strip()
+            or isinstance(closing_rate, bool)
+            or not isinstance(closing_rate, (int, float))
+            or not isinstance(source_currency_date_text, str)
+        ):
+            return None
+
+        currency_code = _parse_currency_code(source_currency_code_text)
+        if currency_code is None or currency_code in seen_currency_codes:
+            return None
+        seen_currency_codes.add(currency_code)
+
+        try:
+            as_of_date = _parse_api_date_text(source_currency_date_text)
+        except ValueError:
+            return None
+        if as_of_date != bundle_date:
+            return None
+
+        fields: dict[str, Any] = {
+            "as_of_date": as_of_date.isoformat(),
+            "currency_code": currency_code,
+            "currency_name": currency_name.strip(),
+            "quote_currency_code": "SAR",
+            "quote_currency_name": "Saudi Riyal",
+            "closing_rate_sar": float(closing_rate),
+            "source_locator": source_locator,
+            "source_url": source_url,
+            "source_currency_text": currency_name.strip(),
+            "source_last_updated_date_text": source_currency_date_text,
+        }
+        _validate_exchange_rate_record(fields)
+        combined_rows.append(fields)
 
     return combined_rows
 
@@ -380,6 +458,13 @@ def _parse_date_text(value: str) -> date:
         except ValueError:
             continue
     raise ValueError(f"unsupported date format: {value}")
+
+
+def _parse_api_date_text(value: str) -> date:
+    try:
+        return datetime.fromisoformat(value.strip()).date()
+    except ValueError:
+        return _parse_date_text(value)
 
 
 def _parse_decimal_text(value: str) -> float:

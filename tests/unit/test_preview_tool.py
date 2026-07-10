@@ -126,7 +126,7 @@ def _payload(
     elif locator.startswith("/"):
         url = f"https://www.sama.gov.sa{locator}"
     else:
-        url = f"https://www.sama.gov.sa/en-US/EconomicReports/Pages/{locator}"
+        url = f"https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/{locator}"
 
     return RawPayload(
         source=source,
@@ -162,11 +162,11 @@ def _pos_weekly_html() -> str:
 
 def _pos_weekly_report_bundle_json() -> dict[str, object]:
     return {
-        "reports_page_url": "https://www.sama.gov.sa/en-US/Indices/Pages/POS.aspx",
+        "reports_page_url": "https://www.sama.gov.sa/en-US/Statistics/Indices/Pages/POS.aspx",
         "reports": [
             {
                 "report_url": (
-                    "https://www.sama.gov.sa/en-US/Indices/POS_EN/"
+                    "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/"
                     "Weekly_Points_of_Sale_Transactions_Report_04-Apr-2026.pdf"
                 ),
                 "report_text": (
@@ -246,13 +246,13 @@ def _deposits_core_json() -> dict[str, list[dict[str, object]]]:
 
 def _exchange_rates_current_bundle_json() -> dict[str, object]:
     return {
-        "results_page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+        "results_page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
         "current_date_text": "21/03/2026",
         "total_results_count": 2,
         "pages": [
             {
                 "page_number": 1,
-                "page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                "page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                 "body": """
                     <html><body>
                       <select name="ctl00$ctl50$ctl00$ddlCurrencies">
@@ -570,13 +570,13 @@ async def test_sama_pos_weekly_fresh_snapshot_is_served_as_queryable_html_previe
     repository = _repository(
         tmp_path,
         dataset_id="sama-pos-weekly",
-        source_locator="/en-US/Indices/Pages/POS.aspx",
+        source_locator="/en-US/Statistics/Indices/Pages/POS.aspx",
         update_frequency=UpdateFrequency.WEEKLY,
     )
     store = _snapshot_store(tmp_path)
     _write_snapshot_with_mtime(
         store,
-        locator="/en-US/Indices/Pages/POS.aspx",
+        locator="/en-US/Statistics/Indices/Pages/POS.aspx",
         modified_at=datetime(2026, 3, 14, 12, 0, tzinfo=UTC),
         body=_pos_weekly_html(),
         content_type="text/html",
@@ -614,13 +614,13 @@ async def test_sama_pos_weekly_fresh_snapshot_is_served_as_queryable_report_bund
     repository = _repository(
         tmp_path,
         dataset_id="sama-pos-weekly",
-        source_locator="/en-US/Indices/Pages/POS.aspx",
+        source_locator="/en-US/Statistics/Indices/Pages/POS.aspx",
         update_frequency=UpdateFrequency.WEEKLY,
     )
     store = _snapshot_store(tmp_path)
     _write_snapshot_with_mtime(
         store,
-        locator="/en-US/Indices/Pages/POS.aspx",
+        locator="/en-US/Statistics/Indices/Pages/POS.aspx",
         modified_at=datetime(2026, 4, 5, 12, 0, tzinfo=UTC),
         body=_pos_weekly_report_bundle_json(),
         content_type="application/json",
@@ -655,14 +655,14 @@ async def test_sama_pos_by_city_fresh_snapshot_is_served_as_queryable_city_previ
     repository = _repository(
         tmp_path,
         dataset_id="sama-pos-by-city",
-        source_locator="/en-US/Indices/Pages/POS.aspx",
+        source_locator="/en-US/Statistics/Indices/Pages/POS.aspx",
         update_frequency=UpdateFrequency.WEEKLY,
         coverage_status=DatasetCoverageStatus.QUERYABLE,
     )
     store = _snapshot_store(tmp_path)
     _write_snapshot_with_mtime(
         store,
-        locator="/en-US/Indices/Pages/POS.aspx",
+        locator="/en-US/Statistics/Indices/Pages/POS.aspx",
         modified_at=datetime(2026, 4, 5, 12, 0, tzinfo=UTC),
         body=_pos_weekly_report_bundle_json(),
         content_type="application/json",
@@ -698,13 +698,13 @@ async def test_sama_money_supply_weekly_fresh_snapshot_is_served_as_queryable_ht
     repository = _repository(
         tmp_path,
         dataset_id="sama-money-supply-weekly",
-        source_locator="/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+        source_locator="/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
         update_frequency=UpdateFrequency.WEEKLY,
     )
     store = _snapshot_store(tmp_path)
     _write_snapshot_with_mtime(
         store,
-        locator="/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+        locator="/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
         modified_at=datetime(2026, 3, 14, 12, 0, tzinfo=UTC),
         body=_money_supply_weekly_html(),
         content_type="text/html",
@@ -778,13 +778,13 @@ async def test_sama_exchange_rates_current_fresh_snapshot_is_served_as_queryable
     repository = _repository(
         tmp_path,
         dataset_id="sama-exchange-rates-current",
-        source_locator="/en-US/FinExc/Pages/Currency.aspx",
+        source_locator="/en-US/Currency/FinExc/Pages/Currency.aspx",
         update_frequency=UpdateFrequency.DAILY,
     )
     store = _snapshot_store(tmp_path)
     _write_snapshot_with_mtime(
         store,
-        locator="/en-US/FinExc/Pages/Currency.aspx",
+        locator="/en-US/Currency/FinExc/Pages/Currency.aspx",
         modified_at=datetime(2026, 3, 21, 12, 0, tzinfo=UTC),
         body=_exchange_rates_current_bundle_json(),
         content_type="application/json",
@@ -819,13 +819,13 @@ async def test_sama_exchange_rates_current_legacy_html_snapshot_is_explicitly_li
     repository = _repository(
         tmp_path,
         dataset_id="sama-exchange-rates-current",
-        source_locator="/en-US/FinExc/Pages/Currency.aspx",
+        source_locator="/en-US/Currency/FinExc/Pages/Currency.aspx",
         update_frequency=UpdateFrequency.DAILY,
     )
     store = _snapshot_store(tmp_path)
     _write_snapshot_with_mtime(
         store,
-        locator="/en-US/FinExc/Pages/Currency.aspx",
+        locator="/en-US/Currency/FinExc/Pages/Currency.aspx",
         modified_at=datetime(2026, 3, 21, 12, 0, tzinfo=UTC),
         body="<html><body><h1>Currency Rate</h1></body></html>",
         content_type="text/html",
@@ -861,13 +861,13 @@ async def test_sama_repo_rate_fresh_snapshot_is_served_as_queryable_policy_rate_
     repository = _repository(
         tmp_path,
         dataset_id="sama-repo-rate",
-        source_locator="/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+        source_locator="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
         update_frequency=UpdateFrequency.AD_HOC,
     )
     store = _snapshot_store(tmp_path)
     _write_snapshot_with_mtime(
         store,
-        locator="/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+        locator="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
         modified_at=datetime(2026, 3, 21, 12, 0, tzinfo=UTC),
         body=_repo_rate_html(),
         content_type="text/html",
@@ -901,13 +901,13 @@ async def test_sama_reverse_repo_rate_fresh_snapshot_is_served_as_queryable_poli
     repository = _repository(
         tmp_path,
         dataset_id="sama-reverse-repo-rate",
-        source_locator="/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+        source_locator="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
         update_frequency=UpdateFrequency.AD_HOC,
     )
     store = _snapshot_store(tmp_path)
     _write_snapshot_with_mtime(
         store,
-        locator="/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+        locator="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
         modified_at=datetime(2026, 3, 21, 12, 0, tzinfo=UTC),
         body=_reverse_repo_rate_html(),
         content_type="text/html",

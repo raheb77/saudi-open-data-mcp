@@ -25,23 +25,23 @@ from saudi_open_data_mcp.registry.repository import RegistryRepository
 
 WAVE_1_TIER_A_EXPECTATIONS = {
     "sama-pos-weekly": (
-        "/en-US/Indices/Pages/POS.aspx",
+        "/en-US/Statistics/Indices/Pages/POS.aspx",
         UpdateFrequency.WEEKLY,
     ),
     "sama-exchange-rates-current": (
-        "/en-US/FinExc/Pages/Currency.aspx",
+        "/en-US/Currency/FinExc/Pages/Currency.aspx",
         UpdateFrequency.DAILY,
     ),
     "sama-money-supply-weekly": (
-        "/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+        "/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
         UpdateFrequency.WEEKLY,
     ),
     "sama-repo-rate": (
-        "/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+        "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
         UpdateFrequency.AD_HOC,
     ),
     "sama-reverse-repo-rate": (
-        "/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+        "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
         UpdateFrequency.AD_HOC,
     ),
     "sama-deposits-core": (
@@ -64,7 +64,7 @@ def _raw_payload(
     if locator.startswith("/"):
         url = f"https://www.sama.gov.sa{locator}"
     else:
-        url = f"https://www.sama.gov.sa/en-US/EconomicReports/Pages/{locator}"
+        url = f"https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/{locator}"
 
     return RawPayload(
         source="sama",
@@ -136,7 +136,7 @@ def test_shared_source_locator_groups_are_explicit_and_limited(tmp_path: Path) -
     [
         (
             "sama-pos-weekly",
-            "/en-US/Indices/Pages/POS.aspx",
+            "/en-US/Statistics/Indices/Pages/POS.aspx",
             "text/html",
             "<html><body>official weekly pos page</body></html>",
             NormalizationPipelineStatus.LIMITED,
@@ -145,7 +145,7 @@ def test_shared_source_locator_groups_are_explicit_and_limited(tmp_path: Path) -
         ),
         (
             "sama-money-supply-weekly",
-            "/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+            "/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
             "text/html",
             "<html><body>official weekly money supply page</body></html>",
             NormalizationPipelineStatus.LIMITED,
@@ -154,7 +154,7 @@ def test_shared_source_locator_groups_are_explicit_and_limited(tmp_path: Path) -
         ),
         (
             "sama-repo-rate",
-            "/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+            "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
             "text/html",
             "<html><body>official repo rate page</body></html>",
             NormalizationPipelineStatus.LIMITED,
@@ -163,7 +163,7 @@ def test_shared_source_locator_groups_are_explicit_and_limited(tmp_path: Path) -
         ),
         (
             "sama-reverse-repo-rate",
-            "/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+            "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
             "text/html",
             "<html><body>official reverse repo rate page</body></html>",
             NormalizationPipelineStatus.LIMITED,
@@ -181,7 +181,7 @@ def test_shared_source_locator_groups_are_explicit_and_limited(tmp_path: Path) -
         ),
         (
             "sama-pos-by-city",
-            "/en-US/Indices/Pages/POS.aspx",
+            "/en-US/Statistics/Indices/Pages/POS.aspx",
             "text/html",
             "<html><body>official weekly pos page</body></html>",
             NormalizationPipelineStatus.LIMITED,

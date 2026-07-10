@@ -16,6 +16,9 @@ CURRENT_SNAPSHOT_STORAGE_SCHEMA_VERSION = 1
 LEGACY_SNAPSHOT_STORAGE_SCHEMA_VERSION = 0
 SNAPSHOT_ID_HEX_LENGTH = 24
 
+SAMA_EXCHANGE_RATES_CURRENT_API_BUNDLE_FORMAT_ID = (
+    "sama_exchange_rates_current_api_row_bundle"
+)
 SAMA_EXCHANGE_RATES_CURRENT_BUNDLE_FORMAT_ID = (
     "sama_exchange_rates_current_page_bundle"
 )
@@ -23,7 +26,8 @@ SAMA_EXCHANGE_RATES_CURRENT_LEGACY_HTML_FORMAT_ID = (
     "sama_exchange_rates_current_legacy_html_page"
 )
 SAMA_EXCHANGE_RATES_CURRENT_FORMAT_VERSION = 1
-SAMA_EXCHANGE_RATES_CURRENT_LOCATOR = "/en-US/FinExc/Pages/Currency.aspx"
+SAMA_EXCHANGE_RATES_CURRENT_LOCATOR = "/en-US/Currency/FinExc/Pages/Currency.aspx"
+SAMA_EXCHANGE_RATES_CURRENT_LEGACY_LOCATOR = "/en-US/FinExc/Pages/Currency.aspx"
 
 
 class SnapshotStore:
@@ -154,11 +158,16 @@ def with_snapshot_metadata(
 def infer_snapshot_format(payload: RawPayload) -> tuple[str | None, int | None]:
     """Infer a narrow raw-format identity for snapshots with known schema drift risk."""
 
-    if (
-        payload.source == "sama"
-        and payload.dataset_id == SAMA_EXCHANGE_RATES_CURRENT_LOCATOR
-    ):
+    if payload.source == "sama" and payload.dataset_id in {
+        SAMA_EXCHANGE_RATES_CURRENT_LOCATOR,
+        SAMA_EXCHANGE_RATES_CURRENT_LEGACY_LOCATOR,
+    }:
         body = payload.content.get("body")
+        if _looks_like_exchange_rates_current_api_bundle(body):
+            return (
+                SAMA_EXCHANGE_RATES_CURRENT_API_BUNDLE_FORMAT_ID,
+                SAMA_EXCHANGE_RATES_CURRENT_FORMAT_VERSION,
+            )
         if _looks_like_exchange_rates_current_bundle(body):
             return (
                 SAMA_EXCHANGE_RATES_CURRENT_BUNDLE_FORMAT_ID,
@@ -171,6 +180,26 @@ def infer_snapshot_format(payload: RawPayload) -> tuple[str | None, int | None]:
             )
 
     return (None, None)
+
+
+def _looks_like_exchange_rates_current_api_bundle(body: object) -> bool:
+    """Return whether a body matches the current exchange-rates API row bundle."""
+
+    if not isinstance(body, dict):
+        return False
+
+    rows = body.get("rows")
+    if not isinstance(rows, list) or not rows:
+        return False
+
+    if not isinstance(body.get("results_page_url"), str):
+        return False
+    if not isinstance(body.get("current_date_text"), str):
+        return False
+    if not isinstance(body.get("total_results_count"), int):
+        return False
+
+    return all(isinstance(row, dict) for row in rows)
 
 
 def _looks_like_exchange_rates_current_bundle(body: object) -> bool:

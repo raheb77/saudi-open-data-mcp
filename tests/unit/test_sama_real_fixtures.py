@@ -16,10 +16,14 @@ from saudi_open_data_mcp.normalization.pipeline import (
     NormalizationPipelineStatus,
 )
 
-POS_PAGE_LOCATOR = "/en-US/Indices/Pages/POS.aspx"
-EXCHANGE_RATES_PAGE_LOCATOR = "/en-US/FinExc/Pages/Currency.aspx"
-REPO_RATE_PAGE_LOCATOR = "/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx"
-REVERSE_REPO_RATE_PAGE_LOCATOR = "/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx"
+POS_PAGE_LOCATOR = "/en-US/Statistics/Indices/Pages/POS.aspx"
+EXCHANGE_RATES_PAGE_LOCATOR = "/en-US/Currency/FinExc/Pages/Currency.aspx"
+# Locator recorded by legacy snapshots from the retired SAMA site layout.
+LEGACY_EXCHANGE_RATES_PAGE_LOCATOR = "/en-US/FinExc/Pages/Currency.aspx"
+REPO_RATE_PAGE_LOCATOR = "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx"
+REVERSE_REPO_RATE_PAGE_LOCATOR = (
+    "/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx"
+)
 FIXTURES_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "sama"
 POS_FIXTURES_DIR = FIXTURES_DIR / "pos_weekly"
 EXCHANGE_RATES_FIXTURES_DIR = FIXTURES_DIR / "exchange_rates_current"
@@ -55,11 +59,11 @@ def _records_by_field(records, field_name: str) -> dict[str, dict[str, object]]:
 @respx.mock
 async def test_real_pos_pdf_fixtures_round_trip_to_known_good_canonical_rows() -> None:
     report_21_mar_url = (
-        "https://www.sama.gov.sa/en-US/Indices/POS_EN/"
+        "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/"
         "Weekly_Points_of_Sale_Transactions_Report_21-Mar-2026.pdf"
     )
     report_04_apr_url = (
-        "https://www.sama.gov.sa/en-US/Indices/POS_EN/"
+        "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/"
         "Weekly_Points_of_Sale_Transactions_Report_04-Apr-2026.pdf"
     )
     respx.get(_page_url(POS_PAGE_LOCATOR)).mock(
@@ -146,11 +150,11 @@ async def test_real_pos_pdf_fixtures_round_trip_to_known_good_canonical_rows() -
 @respx.mock
 async def test_real_pos_pdf_fixtures_round_trip_to_known_good_city_rows() -> None:
     report_21_mar_url = (
-        "https://www.sama.gov.sa/en-US/Indices/POS_EN/"
+        "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/"
         "Weekly_Points_of_Sale_Transactions_Report_21-Mar-2026.pdf"
     )
     report_04_apr_url = (
-        "https://www.sama.gov.sa/en-US/Indices/POS_EN/"
+        "https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/"
         "Weekly_Points_of_Sale_Transactions_Report_04-Apr-2026.pdf"
     )
     respx.get(_page_url(POS_PAGE_LOCATOR)).mock(
@@ -246,39 +250,71 @@ async def test_real_pos_pdf_fixtures_round_trip_to_known_good_city_rows() -> Non
     }
 
 
-def test_real_exchange_rates_page_one_fixture_exposes_expected_page_state() -> None:
-    connector = SAMAConnector()
-    page_one_html = _fixture_text(
-        EXCHANGE_RATES_FIXTURES_DIR / "exchange-rates-current-2026-04-12-page-1.html"
+def _exchange_rates_api_bundle_fixture() -> dict[str, object]:
+    return json.loads(
+        _fixture_text(
+            EXCHANGE_RATES_FIXTURES_DIR
+            / "exchange-rates-current-2026-07-10-api-bundle.json"
+        )
     )
 
-    state = connector._extract_exchange_rates_page_state(
-        html=page_one_html,
-        page_url=_page_url(EXCHANGE_RATES_PAGE_LOCATOR),
-        dataset_locator=EXCHANGE_RATES_PAGE_LOCATOR,
+
+def test_real_exchange_rates_api_bundle_fixture_normalizes_to_known_good_rows() -> None:
+    bundle_fixture = _exchange_rates_api_bundle_fixture()
+    raw_payload = RawPayload(
+        source="sama",
+        dataset_id=EXCHANGE_RATES_PAGE_LOCATOR,
+        content={
+            "url": _page_url(EXCHANGE_RATES_PAGE_LOCATOR),
+            "status_code": 200,
+            "content_type": "application/json",
+            "body": bundle_fixture,
+        },
     )
 
-    assert state.form_state.action_url == _page_url(EXCHANGE_RATES_PAGE_LOCATOR)
-    assert state.form_state.currency_all_value == "-1"
-    assert "ddlCurrencies" in state.form_state.currency_field_name
-    assert "txtDatePicker" in state.form_state.date_field_name
-    assert "btnSearch" in state.form_state.search_button_name
-    assert state.latest_date_text == "12/04/2026"
-    assert state.row_date_texts == ("12/04/2026",) * 10
-    assert state.total_results_count == 73
-    assert state.page_row_count == 10
-    assert state.pager_targets["2"] == (
-        "ctl00$ctl50$g_b855f717_2242_4bec_96ce_cdebc8416f16$ctl00$dgResults$ctl14$ctl01"
+    result = NormalizationPipeline().normalize(
+        raw_payload,
+        canonical_dataset_id="sama-exchange-rates-current",
     )
+
+    assert result.status is NormalizationPipelineStatus.RECORD_DERIVABLE
+    assert len(result.records) == 74
+    records_by_code = _records_by_field(result.records, "currency_code")
+
+    # Manually verified against the recorded 10/07/2026 portal API rows.
+    assert records_by_code["USD"] == {
+        "as_of_date": "2026-07-10",
+        "currency_code": "USD",
+        "currency_name": "US DOLLAR",
+        "quote_currency_code": "SAR",
+        "quote_currency_name": "Saudi Riyal",
+        "closing_rate_sar": 3.75,
+        "source_locator": EXCHANGE_RATES_PAGE_LOCATOR,
+        "source_url": _page_url(EXCHANGE_RATES_PAGE_LOCATOR),
+        "source_currency_text": "US DOLLAR",
+        "source_last_updated_date_text": "2026-07-10T00:00:00",
+    }
+    assert records_by_code["EUR"] == {
+        "as_of_date": "2026-07-10",
+        "currency_code": "EUR",
+        "currency_name": "EURO",
+        "quote_currency_code": "SAR",
+        "quote_currency_name": "Saudi Riyal",
+        "closing_rate_sar": 4.28718,
+        "source_locator": EXCHANGE_RATES_PAGE_LOCATOR,
+        "source_url": _page_url(EXCHANGE_RATES_PAGE_LOCATOR),
+        "source_currency_text": "EURO",
+        "source_last_updated_date_text": "2026-07-10T00:00:00",
+    }
 
 
 def test_real_exchange_rates_bundle_fixture_normalizes_to_known_good_rows() -> None:
     bundle_fixture = _exchange_rates_bundle_fixture()
     raw_payload = RawPayload(
         source="sama",
-        dataset_id=EXCHANGE_RATES_PAGE_LOCATOR,
+        dataset_id=LEGACY_EXCHANGE_RATES_PAGE_LOCATOR,
         content={
-            "url": _page_url(EXCHANGE_RATES_PAGE_LOCATOR),
+            "url": _page_url(LEGACY_EXCHANGE_RATES_PAGE_LOCATOR),
             "status_code": 200,
             "content_type": "application/json",
             "body": bundle_fixture,
@@ -302,8 +338,8 @@ def test_real_exchange_rates_bundle_fixture_normalizes_to_known_good_rows() -> N
         "quote_currency_code": "SAR",
         "quote_currency_name": "Saudi Riyal",
         "closing_rate_sar": 3.75,
-        "source_locator": EXCHANGE_RATES_PAGE_LOCATOR,
-        "source_url": _page_url(EXCHANGE_RATES_PAGE_LOCATOR),
+        "source_locator": LEGACY_EXCHANGE_RATES_PAGE_LOCATOR,
+        "source_url": _page_url(LEGACY_EXCHANGE_RATES_PAGE_LOCATOR),
         "source_currency_text": "US DOLLAR",
         "source_last_updated_date_text": "12/04/2026",
         "source_page_number": 1,
@@ -315,8 +351,8 @@ def test_real_exchange_rates_bundle_fixture_normalizes_to_known_good_rows() -> N
         "quote_currency_code": "SAR",
         "quote_currency_name": "Saudi Riyal",
         "closing_rate_sar": 4.39818,
-        "source_locator": EXCHANGE_RATES_PAGE_LOCATOR,
-        "source_url": _page_url(EXCHANGE_RATES_PAGE_LOCATOR),
+        "source_locator": LEGACY_EXCHANGE_RATES_PAGE_LOCATOR,
+        "source_url": _page_url(LEGACY_EXCHANGE_RATES_PAGE_LOCATOR),
         "source_currency_text": "EURO",
         "source_last_updated_date_text": "12/04/2026",
         "source_page_number": 1,
@@ -328,8 +364,8 @@ def test_real_exchange_rates_bundle_fixture_normalizes_to_known_good_rows() -> N
         "quote_currency_code": "SAR",
         "quote_currency_name": "Saudi Riyal",
         "closing_rate_sar": 1.02088,
-        "source_locator": EXCHANGE_RATES_PAGE_LOCATOR,
-        "source_url": _page_url(EXCHANGE_RATES_PAGE_LOCATOR),
+        "source_locator": LEGACY_EXCHANGE_RATES_PAGE_LOCATOR,
+        "source_url": _page_url(LEGACY_EXCHANGE_RATES_PAGE_LOCATOR),
         "source_currency_text": "UAE DIRHAM",
         "source_last_updated_date_text": "12/04/2026",
         "source_page_number": 1,
@@ -341,8 +377,8 @@ def test_real_exchange_rates_bundle_fixture_normalizes_to_known_good_rows() -> N
         "quote_currency_code": "SAR",
         "quote_currency_name": "Saudi Riyal",
         "closing_rate_sar": 0.02356,
-        "source_locator": EXCHANGE_RATES_PAGE_LOCATOR,
-        "source_url": _page_url(EXCHANGE_RATES_PAGE_LOCATOR),
+        "source_locator": LEGACY_EXCHANGE_RATES_PAGE_LOCATOR,
+        "source_url": _page_url(LEGACY_EXCHANGE_RATES_PAGE_LOCATOR),
         "source_currency_text": "JAPANESE YEN",
         "source_last_updated_date_text": "12/04/2026",
         "source_page_number": 2,

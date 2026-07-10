@@ -991,7 +991,7 @@ async def test_source_tree_cli_stdio_uses_explicit_runtime_paths_outside_repo_ro
             dataset_id="report.aspx?cid=55",
             content={
                 "url": (
-                    "https://www.sama.gov.sa/en-US/EconomicReports/Pages/"
+                    "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/"
                     "report.aspx?cid=55"
                 ),
                 "status_code": 200,
@@ -1111,7 +1111,7 @@ async def test_source_tree_cli_stdio_uses_default_state_paths_outside_repo_root(
             dataset_id="report.aspx?cid=55",
             content={
                 "url": (
-                    "https://www.sama.gov.sa/en-US/EconomicReports/Pages/"
+                    "https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/"
                     "report.aspx?cid=55"
                 ),
                 "status_code": 200,
