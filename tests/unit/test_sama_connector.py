@@ -389,6 +389,206 @@ async def test_fetch_dataset_payload_allows_approved_exchange_rates_page_locator
 
 @pytest.mark.asyncio
 @respx.mock
+async def test_fetch_dataset_payload_allows_valid_multi_page_exchange_rates(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(sama_module, "_EXCHANGE_RATES_API_PAGE_SIZE", 2)
+    respx.get(_page_url(EXCHANGE_RATES_PAGE_LOCATOR)).mock(
+        return_value=httpx.Response(
+            200,
+            text=_exchange_rates_page_html(),
+            headers={"content-type": "text/html; charset=utf-8"},
+        )
+    )
+    respx.get(
+        path=_exchange_rates_api_path(),
+        params__contains={"date": "", "limit": "1"},
+    ).mock(
+        return_value=httpx.Response(
+            200,
+            json=_exchange_rates_api_body(
+                [_exchange_rates_api_row("USD=", "US DOLLAR", 3.75)],
+                items_count=138511,
+            ),
+            headers={"content-type": "application/json; charset=utf-8"},
+        )
+    )
+
+    def results_response(request: httpx.Request) -> httpx.Response:
+        page_number = int(request.url.params["page"])
+        rows = (
+            [
+                _exchange_rates_api_row("USD=", "US DOLLAR", 3.75),
+                _exchange_rates_api_row("EUR=", "EURO", 4.05),
+            ]
+            if page_number == 0
+            else [_exchange_rates_api_row("JPY=", "JAPANESE YEN", 0.0253)]
+        )
+        return httpx.Response(
+            200,
+            json=_exchange_rates_api_body(rows, items_count=3),
+            headers={"content-type": "application/json; charset=utf-8"},
+        )
+
+    results_route = respx.get(
+        path=_exchange_rates_api_path(),
+        params__contains={"date": "21/03/2026", "limit": "2"},
+    ).mock(side_effect=results_response)
+
+    payload = await SAMAConnector().fetch_dataset_payload(EXCHANGE_RATES_PAGE_LOCATOR)
+
+    assert results_route.call_count == 2
+    assert [row["CurrencyCode"] for row in payload.content["body"]["rows"]] == [
+        "USD=",
+        "EUR=",
+        "JPY=",
+    ]
+
+
+@pytest.mark.asyncio
+@respx.mock
+async def test_fetch_dataset_payload_bounds_sparse_exchange_rate_page_requests(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(sama_module, "_MAX_EXCHANGE_RATES_PAGE_REQUESTS", 3)
+    respx.get(_page_url(EXCHANGE_RATES_PAGE_LOCATOR)).mock(
+        return_value=httpx.Response(
+            200,
+            text=_exchange_rates_page_html(),
+            headers={"content-type": "text/html; charset=utf-8"},
+        )
+    )
+    respx.get(
+        path=_exchange_rates_api_path(),
+        params__contains={"date": "", "limit": "1"},
+    ).mock(
+        return_value=httpx.Response(
+            200,
+            json=_exchange_rates_api_body(
+                [_exchange_rates_api_row("USD=", "US DOLLAR", 3.75)],
+                items_count=138511,
+            ),
+            headers={"content-type": "application/json; charset=utf-8"},
+        )
+    )
+
+    def sparse_response(request: httpx.Request) -> httpx.Response:
+        page_number = int(request.url.params["page"])
+        code = f"C{page_number:02d}="
+        return httpx.Response(
+            200,
+            json=_exchange_rates_api_body(
+                [_exchange_rates_api_row(code, f"CURRENCY {page_number}", 1.0)],
+                items_count=10,
+            ),
+            headers={"content-type": "application/json; charset=utf-8"},
+        )
+
+    results_route = respx.get(
+        path=_exchange_rates_api_path(),
+        params__contains={"date": "21/03/2026", "limit": "500"},
+    ).mock(side_effect=sparse_response)
+
+    with pytest.raises(
+        InvalidSourceResponseError,
+        match="pagination request count reached the current safety ceiling",
+    ):
+        await SAMAConnector().fetch_dataset_payload(EXCHANGE_RATES_PAGE_LOCATOR)
+
+    assert results_route.call_count == 3
+
+
+@pytest.mark.asyncio
+@respx.mock
+async def test_fetch_dataset_payload_rejects_repeated_exchange_rate_page() -> None:
+    respx.get(_page_url(EXCHANGE_RATES_PAGE_LOCATOR)).mock(
+        return_value=httpx.Response(
+            200,
+            text=_exchange_rates_page_html(),
+            headers={"content-type": "text/html; charset=utf-8"},
+        )
+    )
+    repeated_row = _exchange_rates_api_row("USD=", "US DOLLAR", 3.75)
+    respx.get(
+        path=_exchange_rates_api_path(),
+        params__contains={"date": "", "limit": "1"},
+    ).mock(
+        return_value=httpx.Response(
+            200,
+            json=_exchange_rates_api_body([repeated_row], items_count=138511),
+            headers={"content-type": "application/json; charset=utf-8"},
+        )
+    )
+    results_route = respx.get(
+        path=_exchange_rates_api_path(),
+        params__contains={"date": "21/03/2026", "limit": "500"},
+    ).mock(
+        return_value=httpx.Response(
+            200,
+            json=_exchange_rates_api_body([repeated_row], items_count=2),
+            headers={"content-type": "application/json; charset=utf-8"},
+        )
+    )
+
+    with pytest.raises(InvalidSourceResponseError, match="repeated page content"):
+        await SAMAConnector().fetch_dataset_payload(EXCHANGE_RATES_PAGE_LOCATOR)
+
+    assert results_route.call_count == 2
+
+
+@pytest.mark.asyncio
+@respx.mock
+async def test_fetch_dataset_payload_rejects_premature_empty_exchange_rate_page() -> None:
+    respx.get(_page_url(EXCHANGE_RATES_PAGE_LOCATOR)).mock(
+        return_value=httpx.Response(
+            200,
+            text=_exchange_rates_page_html(),
+            headers={"content-type": "text/html; charset=utf-8"},
+        )
+    )
+    respx.get(
+        path=_exchange_rates_api_path(),
+        params__contains={"date": "", "limit": "1"},
+    ).mock(
+        return_value=httpx.Response(
+            200,
+            json=_exchange_rates_api_body(
+                [_exchange_rates_api_row("USD=", "US DOLLAR", 3.75)],
+                items_count=138511,
+            ),
+            headers={"content-type": "application/json; charset=utf-8"},
+        )
+    )
+
+    def results_response(request: httpx.Request) -> httpx.Response:
+        page_number = int(request.url.params["page"])
+        rows = (
+            [_exchange_rates_api_row("USD=", "US DOLLAR", 3.75)]
+            if page_number == 0
+            else []
+        )
+        return httpx.Response(
+            200,
+            json=_exchange_rates_api_body(rows, items_count=2),
+            headers={"content-type": "application/json; charset=utf-8"},
+        )
+
+    results_route = respx.get(
+        path=_exchange_rates_api_path(),
+        params__contains={"date": "21/03/2026", "limit": "500"},
+    ).mock(side_effect=results_response)
+
+    with pytest.raises(
+        InvalidSourceResponseError,
+        match="empty page before the declared total was collected",
+    ):
+        await SAMAConnector().fetch_dataset_payload(EXCHANGE_RATES_PAGE_LOCATOR)
+
+    assert results_route.call_count == 2
+
+
+@pytest.mark.asyncio
+@respx.mock
 async def test_fetch_dataset_payload_fails_when_exchange_page_count_exceeds_safety_ceiling(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import http.client
+import json
 import math
 import re
 import socket
@@ -39,6 +40,7 @@ _MAX_HTML_RESPONSE_BYTES = 2 * 1024 * 1024
 _MAX_PDF_RESPONSE_BYTES = 10 * 1024 * 1024
 _MAX_POS_REPORTS_PER_BUNDLE = 12
 _MAX_EXCHANGE_RATES_PAGE_COUNT = 20
+_MAX_EXCHANGE_RATES_PAGE_REQUESTS = 20
 
 
 class SAMAConnector(Connector):
@@ -381,14 +383,28 @@ class SAMAConnector(Connector):
 
         rows: list[dict[str, Any]] = []
         total_results_count: int | None = None
+        page_requests_issued = 0
         page_number = 0
+        seen_page_content: set[str] = set()
+        seen_row_identifiers: set[str] = set()
         while True:
+            if page_requests_issued >= _MAX_EXCHANGE_RATES_PAGE_REQUESTS:
+                raise InvalidSourceResponseError(
+                    source_name=self.source_name,
+                    dataset_id=dataset_locator,
+                    message=(
+                        "SAMA exchange-rates pagination request count reached the "
+                        "current safety ceiling "
+                        f"({_MAX_EXCHANGE_RATES_PAGE_REQUESTS}) before completion"
+                    ),
+                )
             page_body = await self._fetch_exchange_rates_api_page(
                 dataset_locator=dataset_locator,
                 date_text=current_date_text,
                 page_number=page_number,
                 limit=_EXCHANGE_RATES_API_PAGE_SIZE,
             )
+            page_requests_issued += 1
             items_count = page_body.get("itemsCount")
             if not isinstance(items_count, int) or items_count < 1:
                 raise InvalidSourceResponseError(
@@ -422,7 +438,32 @@ class SAMAConnector(Connector):
                     ),
                 )
 
+            raw_page_rows = page_body.get("data")
+            if isinstance(raw_page_rows, list) and not raw_page_rows:
+                raise InvalidSourceResponseError(
+                    source_name=self.source_name,
+                    dataset_id=dataset_locator,
+                    message=(
+                        "SAMA exchange-rates API returned an empty page before the "
+                        "declared total was collected"
+                    ),
+                )
             page_rows = self._require_exchange_rates_api_rows(page_body, dataset_locator)
+            page_content = json.dumps(
+                page_rows,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+            if page_content in seen_page_content:
+                raise InvalidSourceResponseError(
+                    source_name=self.source_name,
+                    dataset_id=dataset_locator,
+                    message="SAMA exchange-rates API repeated page content",
+                )
+            seen_page_content.add(page_content)
+
+            unique_rows_before_page = len(seen_row_identifiers)
             for row in page_rows:
                 row_date_iso = self._require_exchange_rates_row_date(row, dataset_locator)
                 if row_date_iso != current_date_iso:
@@ -433,7 +474,35 @@ class SAMAConnector(Connector):
                             "SAMA exchange-rates pagination drifted outside the latest date"
                         ),
                     )
+                row_identifier = row.get("CurrencyCode")
+                if not isinstance(row_identifier, str) or not row_identifier.strip():
+                    raise InvalidSourceResponseError(
+                        source_name=self.source_name,
+                        dataset_id=dataset_locator,
+                        message=(
+                            "SAMA exchange-rates API rows must expose currency identifiers"
+                        ),
+                    )
+                if row_identifier in seen_row_identifiers:
+                    raise InvalidSourceResponseError(
+                        source_name=self.source_name,
+                        dataset_id=dataset_locator,
+                        message=(
+                            "SAMA exchange-rates API repeated a currency identifier "
+                            "during pagination"
+                        ),
+                    )
+                seen_row_identifiers.add(row_identifier)
                 rows.append(row)
+
+            if len(seen_row_identifiers) == unique_rows_before_page:
+                raise InvalidSourceResponseError(
+                    source_name=self.source_name,
+                    dataset_id=dataset_locator,
+                    message=(
+                        "SAMA exchange-rates API pagination made no progress in unique rows"
+                    ),
+                )
 
             if len(rows) >= total_results_count:
                 break
