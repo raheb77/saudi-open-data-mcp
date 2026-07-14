@@ -48,6 +48,21 @@ GENERATION_A_BODY = {
         }
     ]
 }
+GENERATION_A_CANONICAL_FIELDS = {
+    "observation_month": "2025-12",
+    "deposit_category_code": "demand_deposits",
+    "deposit_category_name": "Demand Deposits",
+    "related_monetary_aggregate_code": "m1",
+    "related_monetary_aggregate_name": "M1",
+    "amount_sar": 123400.5,
+    "source_locator": SOURCE_LOCATOR,
+    "source_url": (
+        "https://www.sama.gov.sa/en-US/EconomicReports/Pages/"
+        f"{SOURCE_LOCATOR}"
+    ),
+    "source_series_name": "Demand Deposits",
+    "source_observation_month_text": "2025-12",
+}
 
 
 class _Connector:
@@ -155,6 +170,7 @@ async def test_failed_normalization_without_previous_snapshot_is_a_failed_materi
         "materialized_count": result.materialized_count,
         "failed_count": result.failed_count,
         "audit_status": audit["result_status"],
+        "audit_failure_stages": audit["failure_stages"],
         "failure_stage": (
             dataset_result.failure_stage.value
             if dataset_result.failure_stage is not None
@@ -168,6 +184,7 @@ async def test_failed_normalization_without_previous_snapshot_is_a_failed_materi
         "materialized_count": 0,
         "failed_count": 1,
         "audit_status": "failed",
+        "audit_failure_stages": ["normalization"],
         "failure_stage": "normalization",
         "health_status": DatasetHealthStatus.DEGRADED.value,
         "snapshot_exists": False,
@@ -206,6 +223,7 @@ async def test_failed_materialization_refresh_preserves_generation_a_and_degrade
         "materialized_count": result.materialized_count,
         "failed_count": result.failed_count,
         "audit_status": audit["result_status"],
+        "audit_failure_stages": audit["failure_stages"],
         "failure_stage": (
             dataset_result.failure_stage.value
             if dataset_result.failure_stage is not None
@@ -225,28 +243,23 @@ async def test_failed_materialization_refresh_preserves_generation_a_and_degrade
         "materialized_count": 0,
         "failed_count": 1,
         "audit_status": "failed",
+        "audit_failure_stages": ["normalization"],
         "failure_stage": "normalization",
         "health_status": DatasetHealthStatus.DEGRADED.value,
         "active_body": GENERATION_A_BODY,
         "active_modified_at": GENERATION_A_TIME,
         "query_status": DatasetQueryStatus.SUCCESS.value,
-        "query_records": (
-            {
-                "month": "2025-12",
-                "series": "Demand Deposits",
-                "value": "123,400.50",
-            },
-        ),
+        "query_records": (GENERATION_A_CANONICAL_FIELDS,),
     }
 
 
 @pytest.mark.asyncio
-async def test_limited_normalization_remains_materialized_success_and_healthy(
+async def test_limited_normalization_is_materialized_success_with_degraded_health(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """Document the current LIMITED materialization, audit, and health contract."""
+    """LIMITED remains servable but must not report full operational health."""
 
     _select_only_target_dataset(monkeypatch)
     caplog.set_level(logging.INFO)
@@ -272,7 +285,7 @@ async def test_limited_normalization_remains_materialized_success_and_healthy(
     assert result.failed_count == 0
     assert audit["result_status"] == "success"
     assert health is not None
-    assert health.health_status is DatasetHealthStatus.HEALTHY
+    assert health.health_status is DatasetHealthStatus.DEGRADED
     assert store.snapshot_exists(SOURCE, SOURCE_LOCATOR) is True
 
 
@@ -317,13 +330,7 @@ async def test_failed_preview_refresh_preserves_previous_valid_snapshot(
         "active_body": GENERATION_A_BODY,
         "active_modified_at": GENERATION_A_TIME,
         "query_status": DatasetQueryStatus.SUCCESS.value,
-        "query_records": (
-            {
-                "month": "2025-12",
-                "series": "Demand Deposits",
-                "value": "123,400.50",
-            },
-        ),
+        "query_records": (GENERATION_A_CANONICAL_FIELDS,),
     }
 
 

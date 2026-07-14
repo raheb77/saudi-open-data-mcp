@@ -852,6 +852,9 @@ async def test_sama_exchange_rates_current_legacy_html_snapshot_is_explicitly_li
         SNAPSHOT_INCOMPATIBLE_WITH_CURRENT_NORMALIZATION_LIMITATION,
         SAMA_EXCHANGE_RATES_CURRENT_SNAPSHOT_REFRESH_REQUIRED_LIMITATION,
     )
+    descriptor = repository.get_dataset("sama-exchange-rates-current")
+    assert descriptor is not None
+    assert descriptor.health_status is DatasetHealthStatus.DEGRADED
 
 
 @pytest.mark.asyncio

@@ -516,6 +516,22 @@ class DatasetPreviewTool:
             refresh_error = exc
             refresh_failure_stage = PreviewFailureStage.FETCH
         else:
+            normalization_result = _bind_canonical_dataset_id(
+                descriptor=descriptor,
+                normalization_result=self._normalization_pipeline.normalize(
+                    raw_payload,
+                    canonical_dataset_id=descriptor.dataset_id,
+                ),
+            )
+            if normalization_result.status is NormalizationPipelineStatus.FAILED:
+                return self._result_from_normalization(
+                    descriptor=descriptor,
+                    normalization_result=normalization_result,
+                    freshness=freshness,
+                    resolution_outcome=PreviewResolutionOutcome.FAIL_CLOSED,
+                    data_origin=None,
+                )
+
             try:
                 self._snapshot_store.write_snapshot(raw_payload)
             except Exception as exc:
@@ -526,9 +542,9 @@ class DatasetPreviewTool:
                     descriptor=descriptor,
                     reference_time=reference_time,
                 )
-                return self._result_from_payload(
+                return self._result_from_normalization(
                     descriptor=descriptor,
-                    raw_payload=raw_payload,
+                    normalization_result=normalization_result,
                     freshness=refreshed_freshness,
                     resolution_outcome=PreviewResolutionOutcome.REFRESH_THEN_SERVE,
                     data_origin=PreviewDataOrigin.LIVE_REFRESH,
@@ -621,6 +637,29 @@ class DatasetPreviewTool:
                 canonical_dataset_id=descriptor.dataset_id,
             ),
         )
+        return self._result_from_normalization(
+            descriptor=descriptor,
+            normalization_result=normalization_result,
+            freshness=freshness,
+            resolution_outcome=resolution_outcome,
+            data_origin=data_origin,
+            resolution_notice=resolution_notice,
+            failure_stage=failure_stage,
+            degradation_reason=degradation_reason,
+        )
+
+    @staticmethod
+    def _result_from_normalization(
+        *,
+        descriptor: DatasetDescriptor,
+        normalization_result: NormalizationResult,
+        freshness: SnapshotFreshnessResult,
+        resolution_outcome: PreviewResolutionOutcome,
+        data_origin: PreviewDataOrigin | None,
+        resolution_notice: str | None = None,
+        failure_stage: PreviewFailureStage | None = None,
+        degradation_reason: ResultDegradationReason | None = None,
+    ) -> DatasetPreviewResult:
         observation_recency = (
             assess_observation_recency(
                 records=normalization_result.records,
@@ -996,6 +1035,9 @@ def _health_status_for_preview_result(
     result: DatasetPreviewResult,
 ) -> DatasetHealthStatus | None:
     """Map preview outcomes to the current registry health enum."""
+
+    if result.status is PreviewStatus.LIMITED:
+        return DatasetHealthStatus.DEGRADED
 
     if (
         result.resolution_outcome is PreviewResolutionOutcome.REFRESH_THEN_SERVE
