@@ -43,8 +43,10 @@ from saudi_open_data_mcp.tools.materialize import (
     HotSetTier,
     TierABackgroundRefreshService,
 )
+from saudi_open_data_mcp.tools.query import DatasetQueryStatus, DatasetQueryTool
 from saudi_open_data_mcp.tools.result_metadata import (
     ResultDataOrigin,
+    ResultDegradationReason,
 )
 
 
@@ -276,6 +278,35 @@ class _SAMAConnectorSpy:
         )
 
 
+class _LiveLimitedSAMAConnectorSpy(_SAMAConnectorSpy):
+    async def fetch_dataset_payload(self, dataset_id: str) -> RawPayload:
+        if dataset_id not in {
+            "report.aspx?cid=55",
+            "/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
+        }:
+            return await super().fetch_dataset_payload(dataset_id)
+
+        self.calls.append(dataset_id)
+        if dataset_id == "report.aspx?cid=55":
+            body = "<html><body><h1>Monthly Statistics report</h1></body></html>"
+        else:
+            body = (
+                "<html><body><h1>Weekly Money Supply</h1>"
+                '<a href="/reports/weekly-money-supply.pdf">Weekly PDF</a>'
+                "</body></html>"
+            )
+        return RawPayload(
+            source="sama",
+            dataset_id=dataset_id,
+            content={
+                "url": _source_url(dataset_id),
+                "status_code": 200,
+                "content_type": "text/html",
+                "body": body,
+            },
+        )
+
+
 def _source_url(locator: str) -> str:
     if locator.startswith("/"):
         return f"https://www.sama.gov.sa{locator}"
@@ -454,6 +485,80 @@ async def test_materialize_hot_set_persists_wave_one_tier_a_snapshots(tmp_path: 
     stored_health = repository.get_health("sama-pos-weekly")
     assert stored_health is not None
     assert stored_health.health_status is DatasetHealthStatus.HEALTHY
+
+
+@pytest.mark.asyncio
+async def test_materialize_hot_set_keeps_live_limited_sama_artifacts_servable(
+    tmp_path: Path,
+) -> None:
+    repository = _bootstrapped_repository(tmp_path)
+    snapshot_store = SnapshotStore(tmp_path / "snapshots")
+    connector = _LiveLimitedSAMAConnectorSpy()
+    tool = HotSetMaterializationTool(
+        repository,
+        SourceConnectorResolver({"sama": connector}),
+        snapshot_store,
+    )
+
+    result = await tool.materialize_hot_set()
+
+    results_by_id = {item.dataset_id: item for item in result.results}
+    limited_dataset_ids = {
+        "sama-money-supply-weekly",
+        "sama-deposits-core",
+    }
+    record_derivable_dataset_ids = set(WAVE_1_HOT_SET_TIER_A_DATASET_IDS).difference(
+        limited_dataset_ids
+    )
+    assert result.materialized_count == 6
+    assert result.failed_count == 0
+    assert {
+        dataset_id
+        for dataset_id, dataset_result in results_by_id.items()
+        if dataset_result.normalization_status is NormalizationPipelineStatus.LIMITED
+    } == limited_dataset_ids
+    assert {
+        dataset_id
+        for dataset_id, dataset_result in results_by_id.items()
+        if dataset_result.normalization_status
+        is NormalizationPipelineStatus.RECORD_DERIVABLE
+    } == record_derivable_dataset_ids
+
+    query_tool = DatasetQueryTool(repository, snapshot_store)
+    for dataset_id in limited_dataset_ids:
+        dataset_result = results_by_id[dataset_id]
+        descriptor = repository.get_dataset(dataset_id)
+        health = repository.get_health(dataset_id)
+        query_result = query_tool.query_dataset(dataset_id)
+
+        assert dataset_result.status is HotSetMaterializationStatus.MATERIALIZED
+        assert dataset_result.normalization_status is NormalizationPipelineStatus.LIMITED
+        assert (
+            dataset_result.degradation_reason
+            is ResultDegradationReason.NORMALIZATION_LIMITED
+        )
+        assert dataset_result.limitations
+        assert dataset_result.failure is None
+        assert descriptor is not None
+        assert snapshot_store.snapshot_exists(
+            descriptor.source,
+            descriptor.source_locator,
+        )
+        assert descriptor.health_status is DatasetHealthStatus.DEGRADED
+        assert health is not None
+        assert health.health_status is DatasetHealthStatus.DEGRADED
+        assert query_result.status is DatasetQueryStatus.LIMITED
+        assert query_result.matched_records == ()
+        assert query_result.data_origin is ResultDataOrigin.LOCAL_SNAPSHOT
+        assert (
+            query_result.degradation_reason
+            is ResultDegradationReason.NORMALIZATION_LIMITED
+        )
+
+    for dataset_id in record_derivable_dataset_ids:
+        health = repository.get_health(dataset_id)
+        assert health is not None
+        assert health.health_status is DatasetHealthStatus.HEALTHY
 
 
 @pytest.mark.asyncio

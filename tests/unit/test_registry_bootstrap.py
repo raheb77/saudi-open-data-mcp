@@ -89,6 +89,16 @@ def test_bootstrap_inserts_expected_initial_descriptors(tmp_path: Path) -> None:
         "shares the same SAMA report locator as sama-money-supply" in caveat
         for caveat in descriptors_by_id["sama-deposits-core"].caveats
     )
+    assert any(
+        "HTML report surface" in known_issue
+        and "limited with zero canonical records" in known_issue
+        for known_issue in descriptors_by_id["sama-deposits-core"].known_issues
+    )
+    assert any(
+        "weekly PDF reports" in known_issue
+        and "limited with zero canonical records" in known_issue
+        for known_issue in descriptors_by_id["sama-money-supply-weekly"].known_issues
+    )
     assert any(descriptor.source == "data-gov-sa" for descriptor in bootstrapped_descriptors)
     assert (
         descriptors_by_id["stats-gov-sa-cpi-headline-monthly"].source_locator

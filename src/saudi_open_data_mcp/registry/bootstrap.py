@@ -162,6 +162,10 @@ INITIAL_DATASET_DESCRIPTORS: tuple[DatasetDescriptor, ...] = (
         known_issues=(
             "This upstream mapping is hand-curated and may need revision if SAMA "
             "changes report structure or routes.",
+            "The current official report.aspx response is an HTML report surface, "
+            "while deposits-core normalization requires supported structured monthly "
+            "deposit-component rows, so live payloads currently normalize as limited "
+            "with zero canonical records.",
         ),
     ),
     DatasetDescriptor(
@@ -246,7 +250,8 @@ INITIAL_DATASET_DESCRIPTORS: tuple[DatasetDescriptor, ...] = (
             "changes page routes or page content structure.",
             "The current official weekly money-supply page publishes weekly PDF "
             "reports instead of the previous inline aggregate table, so raw page "
-            "payloads currently normalize as limited rather than record-derivable.",
+            "payloads currently normalize as limited with zero canonical records "
+            "rather than record-derivable.",
         ),
     ),
     DatasetDescriptor(
