@@ -73,6 +73,7 @@ class HotSetMaterializationFailureStage(StrEnum):
 
     LOOKUP = "lookup"
     FETCH = "fetch"
+    NORMALIZATION = "normalization"
     SNAPSHOT = "snapshot"
 
 
@@ -136,6 +137,10 @@ class HotSetDatasetMaterializationResult(BaseModel):
                 raise ValueError(
                     "materialized hot-set results must include normalization status"
                 )
+            if self.normalization_status is NormalizationPipelineStatus.FAILED:
+                raise ValueError(
+                    "materialized hot-set results must not include failed normalization"
+                )
             if self.failure is not None or self.failure_stage is not None:
                 raise ValueError("materialized hot-set results must not include failure")
             if self.freshness.dataset_id != self.dataset_id:
@@ -196,10 +201,17 @@ class HotSetDatasetMaterializationResult(BaseModel):
             raise ValueError("failed hot-set results must include failure details")
         if self.failure_stage is not self.failure.stage:
             raise ValueError("failed hot-set results must expose matching failure_stage")
-        if self.normalization_status is not None or self.limitations:
+        if self.failure_stage is HotSetMaterializationFailureStage.NORMALIZATION:
+            if self.normalization_status is not NormalizationPipelineStatus.FAILED:
+                raise ValueError(
+                    "normalization failures must expose failed normalization status"
+                )
+        elif self.normalization_status is not None:
             raise ValueError(
-                "failed hot-set results must not include normalization status or limitations"
+                "non-normalization failures must not include normalization status"
             )
+        if self.limitations:
+            raise ValueError("failed hot-set results must not include limitations")
         if self.degradation_reason is not None:
             raise ValueError("failed hot-set results must not include degradation_reason")
         if self.freshness is None:
@@ -239,6 +251,8 @@ class HotSetDatasetMaterializationResult(BaseModel):
         freshness: SnapshotFreshnessResult,
         normalization_result: NormalizationResult,
     ) -> Self:
+        if normalization_result.status is NormalizationPipelineStatus.FAILED:
+            raise ValueError("failed normalization cannot be materialized")
         return cls(
             dataset_id=descriptor.dataset_id,
             tier=tier,
@@ -255,6 +269,47 @@ class HotSetDatasetMaterializationResult(BaseModel):
                 else None
             ),
             limitations=_collect_limitations(normalization_result),
+        )
+
+    @classmethod
+    def normalization_failed(
+        cls,
+        *,
+        descriptor: DatasetDescriptor,
+        tier: HotSetTier,
+        freshness: SnapshotFreshnessResult,
+        normalization_result: NormalizationResult,
+    ) -> Self:
+        """Build an explicit failed result for an unpromoted candidate payload."""
+
+        if normalization_result.status is not NormalizationPipelineStatus.FAILED:
+            raise ValueError(
+                "normalization_failed requires failed normalization status"
+            )
+        failure = normalization_result.failure
+        return cls(
+            dataset_id=descriptor.dataset_id,
+            tier=tier,
+            status=HotSetMaterializationStatus.FAILED,
+            source=descriptor.source,
+            local_snapshot_exists=freshness.artifact_present,
+            freshness_status=freshness.status,
+            freshness=freshness,
+            normalization_status=NormalizationPipelineStatus.FAILED,
+            failure_stage=HotSetMaterializationFailureStage.NORMALIZATION,
+            failure=HotSetMaterializationFailure(
+                stage=HotSetMaterializationFailureStage.NORMALIZATION,
+                error_type=(
+                    failure.error_type
+                    if failure is not None
+                    else "NormalizationPipelineError"
+                ),
+                message=(
+                    failure.message
+                    if failure is not None
+                    else "Normalization pipeline failed without structured failure details"
+                ),
+            ),
         )
 
     @classmethod
@@ -334,13 +389,16 @@ class HotSetMaterializationResult(BaseModel):
     def _validate_counts(self) -> Self:
         if len(self.results) != self.requested_dataset_count:
             raise ValueError("requested_dataset_count must match results length")
-        if (
-            self.materialized_count + self.skipped_count + self.failed_count
-            != self.requested_dataset_count
-        ):
-            raise ValueError(
-                "materialized_count, skipped_count, and failed_count must match requested count"
-            )
+        expected_counts = {
+            status: sum(result.status is status for result in self.results)
+            for status in HotSetMaterializationStatus
+        }
+        if self.materialized_count != expected_counts[HotSetMaterializationStatus.MATERIALIZED]:
+            raise ValueError("materialized_count must match materialized result states")
+        if self.skipped_count != expected_counts[HotSetMaterializationStatus.SKIPPED]:
+            raise ValueError("skipped_count must match skipped result states")
+        if self.failed_count != expected_counts[HotSetMaterializationStatus.FAILED]:
+            raise ValueError("failed_count must match failed result states")
         return self
 
 
@@ -516,6 +574,39 @@ class HotSetMaterializationTool:
                     )
                     continue
 
+                normalization_result = _bind_canonical_dataset_id_to_normalization(
+                    descriptor=descriptor,
+                    normalization_result=self._normalization_pipeline.normalize(
+                        cached_result.raw_payload,
+                        canonical_dataset_id=descriptor.dataset_id,
+                    ),
+                )
+                if normalization_result.status is NormalizationPipelineStatus.FAILED:
+                    results.append(
+                        HotSetDatasetMaterializationResult.normalization_failed(
+                            descriptor=descriptor,
+                            tier=tier,
+                            freshness=freshness,
+                            normalization_result=normalization_result,
+                        )
+                    )
+                    continue
+
+                try:
+                    self._snapshot_store.write_snapshot(cached_result.raw_payload)
+                except Exception as exc:
+                    results.append(
+                        HotSetDatasetMaterializationResult.failed(
+                            dataset_id=descriptor.dataset_id,
+                            tier=tier,
+                            stage=HotSetMaterializationFailureStage.SNAPSHOT,
+                            error=exc,
+                            descriptor=descriptor,
+                            freshness=freshness,
+                        )
+                    )
+                    continue
+
                 refreshed_freshness = _bind_canonical_dataset_id(
                     descriptor=descriptor,
                     freshness=evaluate_snapshot_freshness(
@@ -531,13 +622,7 @@ class HotSetMaterializationTool:
                         descriptor=descriptor,
                         tier=tier,
                         freshness=refreshed_freshness,
-                        normalization_result=_bind_canonical_dataset_id_to_normalization(
-                            descriptor=descriptor,
-                            normalization_result=self._normalization_pipeline.normalize(
-                                cached_result.raw_payload,
-                                canonical_dataset_id=descriptor.dataset_id,
-                            ),
-                        ),
+                        normalization_result=normalization_result,
                     )
                 )
 
@@ -548,7 +633,9 @@ class HotSetMaterializationTool:
             skipped_count = sum(
                 result.status is HotSetMaterializationStatus.SKIPPED for result in results
             )
-            failed_count = len(results) - materialized_count - skipped_count
+            failed_count = sum(
+                result.status is HotSetMaterializationStatus.FAILED for result in results
+            )
             if materialized_count:
                 metrics.increment("materialize.successes", materialized_count)
             if failed_count:
@@ -577,6 +664,11 @@ class HotSetMaterializationTool:
                 materialized_count=result.materialized_count,
                 skipped_count=result.skipped_count,
                 failed_count=result.failed_count,
+                failure_stages=tuple(
+                    item.failure_stage.value
+                    for item in result.results
+                    if item.failure_stage is not None
+                ),
             )
             return result
 
@@ -614,17 +706,7 @@ class HotSetMaterializationTool:
                 error=exc,
             )
 
-        try:
-            self._snapshot_store.write_snapshot(raw_payload)
-        except Exception as exc:
-            return _LocatorMaterializationFailure(
-                stage=HotSetMaterializationFailureStage.SNAPSHOT,
-                error=exc,
-            )
-
-        return _LocatorMaterializationSuccess(
-            raw_payload=raw_payload
-        )
+        return _LocatorMaterializationSuccess(raw_payload=raw_payload)
 
     def _source_locator_cooldown_remaining_seconds(
         self,
@@ -773,9 +855,14 @@ def _health_status_for_materialization_result(
     result: HotSetDatasetMaterializationResult,
 ) -> DatasetHealthStatus | None:
     if result.status is HotSetMaterializationStatus.MATERIALIZED:
-        return DatasetHealthStatus.HEALTHY
+        return (
+            DatasetHealthStatus.DEGRADED
+            if result.normalization_status is NormalizationPipelineStatus.LIMITED
+            else DatasetHealthStatus.HEALTHY
+        )
     if result.status is HotSetMaterializationStatus.FAILED and result.failure_stage in {
         HotSetMaterializationFailureStage.FETCH,
+        HotSetMaterializationFailureStage.NORMALIZATION,
         HotSetMaterializationFailureStage.SNAPSHOT,
     }:
         return DatasetHealthStatus.DEGRADED

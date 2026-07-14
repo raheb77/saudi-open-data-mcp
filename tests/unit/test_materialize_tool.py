@@ -5,24 +5,29 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from saudi_open_data_mcp.connectors.base import RawPayload
 from saudi_open_data_mcp.connectors.resolver import SourceConnectorResolver
-from saudi_open_data_mcp.normalization.pipeline import NormalizationPipelineStatus
+from saudi_open_data_mcp.normalization.pipeline import (
+    NormalizationPipelineStatus,
+    NormalizationResult,
+)
 from saudi_open_data_mcp.observability import get_metrics
 from saudi_open_data_mcp.registry.bootstrap import (
     WAVE_1_HOT_SET_OPTIONAL_DATASET_IDS,
     WAVE_1_HOT_SET_TIER_A_DATASET_IDS,
     bootstrap_registry,
 )
-from saudi_open_data_mcp.registry.models import DatasetHealthStatus
+from saudi_open_data_mcp.registry.models import DatasetHealthStatus, UpdateFrequency
 from saudi_open_data_mcp.registry.repository import RegistryRepository
 from saudi_open_data_mcp.storage.freshness import (
     SnapshotFreshnessReason,
+    SnapshotFreshnessResult,
     SnapshotFreshnessStatus,
 )
 from saudi_open_data_mcp.storage.snapshots import SnapshotStore
@@ -292,6 +297,72 @@ def _bootstrapped_repository(tmp_path: Path) -> RegistryRepository:
     repository = RegistryRepository(tmp_path / "registry.sqlite")
     bootstrap_registry(repository)
     return repository
+
+
+def _fresh_materialization_evidence() -> SnapshotFreshnessResult:
+    modified_at = datetime(2026, 3, 1, 0, 0, tzinfo=UTC)
+    reference_time = datetime(2026, 3, 2, 0, 0, tzinfo=UTC)
+    return SnapshotFreshnessResult(
+        source="sama",
+        dataset_id="sama-deposits-core",
+        status=SnapshotFreshnessStatus.FRESH,
+        reason=SnapshotFreshnessReason.WITHIN_EXPECTED_WINDOW,
+        artifact_present=True,
+        snapshot_id="snap_materialization_model_test",
+        reference_time=reference_time,
+        snapshot_modified_at=modified_at,
+        snapshot_age=timedelta(days=1),
+        update_frequency=UpdateFrequency.MONTHLY,
+    )
+
+
+def test_materialized_result_rejects_failed_normalization_state() -> None:
+    freshness = _fresh_materialization_evidence()
+
+    with pytest.raises(
+        ValidationError,
+        match="materialized hot-set results must not include failed normalization",
+    ):
+        HotSetDatasetMaterializationResult(
+            dataset_id="sama-deposits-core",
+            tier=HotSetTier.TIER_A,
+            status=HotSetMaterializationStatus.MATERIALIZED,
+            source="sama",
+            data_origin=ResultDataOrigin.LIVE_REFRESH,
+            local_snapshot_exists=True,
+            freshness_status=freshness.status,
+            freshness=freshness,
+            normalization_status=NormalizationPipelineStatus.FAILED,
+        )
+
+
+def test_materialized_constructor_rejects_failed_normalization(tmp_path: Path) -> None:
+    descriptor = _bootstrapped_repository(tmp_path).get_dataset("sama-deposits-core")
+    assert descriptor is not None
+
+    with pytest.raises(ValueError, match="failed normalization cannot be materialized"):
+        HotSetDatasetMaterializationResult.materialized(
+            descriptor=descriptor,
+            tier=HotSetTier.TIER_A,
+            freshness=_fresh_materialization_evidence(),
+            normalization_result=NormalizationResult(
+                dataset_id=descriptor.dataset_id,
+                status=NormalizationPipelineStatus.FAILED,
+            ),
+        )
+
+
+def test_failed_result_requires_failure_metadata_and_stage() -> None:
+    with pytest.raises(
+        ValidationError,
+        match="failed hot-set results must include failure details",
+    ):
+        HotSetDatasetMaterializationResult(
+            dataset_id="sama-deposits-core",
+            tier=HotSetTier.TIER_A,
+            status=HotSetMaterializationStatus.FAILED,
+            local_snapshot_exists=False,
+        )
 
 
 @pytest.mark.asyncio
