@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from saudi_open_data_mcp.connectors.base import RawPayload
 from saudi_open_data_mcp.normalization import pipeline as pipeline_module
 from saudi_open_data_mcp.normalization.errors import UnknownNormalizationSourceError
@@ -307,6 +309,104 @@ def test_sama_exchange_rates_current_invalid_quote_value_produces_limited_result
     assert result.mapping_result is not None
     assert result.validation_result is not None
     assert result.records == ()
+
+
+@pytest.mark.parametrize(
+    "rate",
+    [
+        pytest.param(float("nan"), id="nan"),
+        pytest.param(float("inf"), id="positive-infinity"),
+        pytest.param(float("-inf"), id="negative-infinity"),
+        pytest.param(0.0, id="zero"),
+        pytest.param(-1.0, id="negative"),
+        pytest.param(1000.01, id="implausibly-high"),
+    ],
+)
+def test_sama_exchange_rates_current_invalid_api_rate_stays_limited(
+    rate: float,
+) -> None:
+    raw_payload = RawPayload(
+        source="sama",
+        dataset_id="/en-US/Currency/FinExc/Pages/Currency.aspx",
+        content={
+            "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
+            "status_code": 200,
+            "content_type": "application/json",
+            "body": {
+                "results_page_url": (
+                    "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx"
+                ),
+                "current_date_text": "21/03/2026",
+                "total_results_count": 1,
+                "rows": [
+                    {
+                        "CurrencyCode": "USD=",
+                        "Title": "US DOLLAR",
+                        "CurrencyRate": rate,
+                        "CurrencyDate": "2026-03-21T00:00:00",
+                    }
+                ],
+            },
+        },
+    )
+
+    result = NormalizationPipeline().normalize(
+        raw_payload,
+        canonical_dataset_id="sama-exchange-rates-current",
+    )
+
+    assert result.status is NormalizationPipelineStatus.LIMITED
+    assert result.failure is None
+    assert result.records == ()
+    assert '"closing_rate_sar":null' not in result.model_dump_json()
+
+
+@pytest.mark.parametrize(
+    ("currency_code", "currency_name", "rate"),
+    [
+        pytest.param("USD=", "US DOLLAR", 3.75, id="usd"),
+        pytest.param("EUR=", "EURO", 4.05, id="eur"),
+        pytest.param("JPY=", "JAPANESE YEN", 0.0253, id="other-finite"),
+    ],
+)
+def test_sama_exchange_rates_current_representative_finite_api_rates_are_derivable(
+    currency_code: str,
+    currency_name: str,
+    rate: float,
+) -> None:
+    raw_payload = RawPayload(
+        source="sama",
+        dataset_id="/en-US/Currency/FinExc/Pages/Currency.aspx",
+        content={
+            "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
+            "status_code": 200,
+            "content_type": "application/json",
+            "body": {
+                "results_page_url": (
+                    "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx"
+                ),
+                "current_date_text": "21/03/2026",
+                "total_results_count": 1,
+                "rows": [
+                    {
+                        "CurrencyCode": currency_code,
+                        "Title": currency_name,
+                        "CurrencyRate": rate,
+                        "CurrencyDate": "2026-03-21T00:00:00",
+                    }
+                ],
+            },
+        },
+    )
+
+    result = NormalizationPipeline().normalize(
+        raw_payload,
+        canonical_dataset_id="sama-exchange-rates-current",
+    )
+
+    assert result.status is NormalizationPipelineStatus.RECORD_DERIVABLE
+    assert len(result.records) == 1
+    assert result.records[0].fields["closing_rate_sar"] == rate
 
 
 def test_sama_repo_rate_html_produces_queryable_policy_rate_record() -> None:

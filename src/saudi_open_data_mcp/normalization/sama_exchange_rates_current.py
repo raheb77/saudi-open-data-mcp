@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass
 from datetime import date, datetime
@@ -535,6 +536,11 @@ def _validate_exchange_rate_record(fields: dict[str, Any]) -> None:
         raise ExtractedValueValidationError(
             limitation_code=SAMA_EXCHANGE_RATES_CURRENT_SANITY_VALIDATION_LIMITATION,
             message="exchange-rate quote currency semantics must remain SAR",
+        )
+    if not math.isfinite(closing_rate_sar):
+        raise ExtractedValueValidationError(
+            limitation_code=SAMA_EXCHANGE_RATES_CURRENT_SANITY_VALIDATION_LIMITATION,
+            message="exchange-rate closing values must be finite",
         )
     if closing_rate_sar <= 0 or closing_rate_sar > _MAX_REASONABLE_CLOSING_RATE_SAR:
         raise ExtractedValueValidationError(
