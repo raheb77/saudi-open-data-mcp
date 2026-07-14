@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 import httpx
@@ -280,6 +281,30 @@ def test_real_exchange_rates_api_bundle_fixture_normalizes_to_known_good_rows() 
     assert result.status is NormalizationPipelineStatus.RECORD_DERIVABLE
     assert len(result.records) == 74
     records_by_code = _records_by_field(result.records, "currency_code")
+    assert len(records_by_code) == len(result.records)
+    assert {record.fields["as_of_date"] for record in result.records} == {"2026-07-10"}
+    assert {record.fields["source_locator"] for record in result.records} == {
+        EXCHANGE_RATES_PAGE_LOCATOR
+    }
+    assert {record.fields["source_url"] for record in result.records} == {
+        _page_url(EXCHANGE_RATES_PAGE_LOCATOR)
+    }
+    assert {
+        record.fields["source_last_updated_date_text"] for record in result.records
+    } == {"2026-07-10T00:00:00"}
+    assert all(
+        math.isfinite(record.fields["closing_rate_sar"])
+        and record.fields["closing_rate_sar"] > 0
+        for record in result.records
+    )
+    assert {"USD", "EUR", "GBP", "JPY", "CNY"}.issubset(records_by_code)
+    assert {"TJS", "UGX", "XAF", "XOF", "YER"}.issubset(records_by_code)
+    assert all("source_page_number" not in record.fields for record in result.records)
+    assert bundle_fixture["current_date_text"] == "10/07/2026"
+    assert bundle_fixture["total_results_count"] == 74
+    assert bundle_fixture["results_page_url"] == _page_url(
+        EXCHANGE_RATES_PAGE_LOCATOR
+    )
 
     # Manually verified against the recorded 10/07/2026 portal API rows.
     assert records_by_code["USD"] == {
@@ -306,6 +331,18 @@ def test_real_exchange_rates_api_bundle_fixture_normalizes_to_known_good_rows() 
         "source_currency_text": "EURO",
         "source_last_updated_date_text": "2026-07-10T00:00:00",
     }
+    assert records_by_code["XOF"] == {
+        "as_of_date": "2026-07-10",
+        "currency_code": "XOF",
+        "currency_name": "NIGER FRANC",
+        "quote_currency_code": "SAR",
+        "quote_currency_name": "Saudi Riyal",
+        "closing_rate_sar": 0.00654,
+        "source_locator": EXCHANGE_RATES_PAGE_LOCATOR,
+        "source_url": _page_url(EXCHANGE_RATES_PAGE_LOCATOR),
+        "source_currency_text": "NIGER FRANC",
+        "source_last_updated_date_text": "2026-07-10T00:00:00",
+    }
 
 
 def test_real_exchange_rates_bundle_fixture_normalizes_to_known_good_rows() -> None:
@@ -329,6 +366,13 @@ def test_real_exchange_rates_bundle_fixture_normalizes_to_known_good_rows() -> N
     assert result.status is NormalizationPipelineStatus.RECORD_DERIVABLE
     assert len(result.records) == 73
     records_by_code = _records_by_field(result.records, "currency_code")
+    assert len(records_by_code) == len(result.records)
+    assert {record.fields["source_locator"] for record in result.records} == {
+        LEGACY_EXCHANGE_RATES_PAGE_LOCATOR
+    }
+    assert {record.fields["source_url"] for record in result.records} == {
+        _page_url(LEGACY_EXCHANGE_RATES_PAGE_LOCATOR)
+    }
 
     # Manually verified against the recorded 12/04/2026 exchange-rates pages.
     assert records_by_code["USD"] == {
