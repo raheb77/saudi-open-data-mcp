@@ -27,7 +27,7 @@ from saudi_open_data_mcp.storage.snapshots import SnapshotStore
 HTTP_AUTH_TOKEN = "local-test-auth-token-000000000000"
 MCP_PROTOCOL_VERSION = "2025-11-25"
 EXCHANGE_RATES_DATASET_ID = "sama-exchange-rates-current"
-EXCHANGE_RATES_SOURCE_LOCATOR = "/en-US/FinExc/Pages/Currency.aspx"
+EXCHANGE_RATES_SOURCE_LOCATOR = "/en-US/Currency/FinExc/Pages/Currency.aspx"
 EXCHANGE_RATES_BUNDLE_PATH = (
     Path(__file__).resolve().parents[1]
     / "fixtures"
@@ -70,7 +70,7 @@ def _seed_exchange_rates_snapshot(snapshot_dir: Path) -> None:
             source="sama",
             dataset_id=EXCHANGE_RATES_SOURCE_LOCATOR,
             content={
-                "url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                 "status_code": 200,
                 "content_type": "application/json",
                 "body": bundle,

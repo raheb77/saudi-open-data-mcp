@@ -104,7 +104,7 @@ def _raw_payload(
     if dataset_id.startswith("/"):
         url = f"https://www.sama.gov.sa{dataset_id}"
     else:
-        url = f"https://www.sama.gov.sa/en-US/EconomicReports/Pages/{dataset_id}"
+        url = f"https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/{dataset_id}"
 
     return RawPayload(
         source="sama",

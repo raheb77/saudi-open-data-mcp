@@ -22,13 +22,13 @@ from saudi_open_data_mcp.normalization.field_mapping import get_field_mapping
 from saudi_open_data_mcp.storage.snapshots import SnapshotStore
 
 REPORT_LOCATOR = "report.aspx?cid=55"
-POS_PAGE_LOCATOR = "/en-US/Indices/Pages/POS.aspx"
-EXCHANGE_RATES_PAGE_LOCATOR = "/en-US/FinExc/Pages/Currency.aspx"
+POS_PAGE_LOCATOR = "/en-US/Statistics/Indices/Pages/POS.aspx"
+EXCHANGE_RATES_PAGE_LOCATOR = "/en-US/Currency/FinExc/Pages/Currency.aspx"
 UNAPPROVED_PAGE_LOCATOR = "/en-US/FinExc/Pages/Unsupported.aspx"
 
 
 def _report_url() -> str:
-    return f"https://www.sama.gov.sa/en-US/EconomicReports/Pages/{REPORT_LOCATOR}"
+    return f"https://www.sama.gov.sa/en-US/Publications/EconomicReports/Pages/{REPORT_LOCATOR}"
 
 
 def _page_url(locator: str) -> str:
@@ -36,125 +36,58 @@ def _page_url(locator: str) -> str:
 
 
 def _pos_report_url(name: str) -> str:
-    return f"https://www.sama.gov.sa/en-US/Indices/POS_EN/{name}"
+    return f"https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/{name}"
 
 
 def _pos_reports_page_html() -> str:
     return """
         <html><body>
           <a
-            href="https://www.sama.gov.sa/en-US/Indices/POS_EN/Weekly_Points_of_Sale_Transactions_Report_28-Mar-2026.pdf"
+            href="https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/Weekly_Points_of_Sale_Transactions_Report_28-Mar-2026.pdf"
           >28 Mar</a>
           <a
-            href="https://www.sama.gov.sa/en-US/Indices/POS_EN/Weekly_Points_of_Sale_Transactions_Report_21-Mar-2026.pdf"
+            href="https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/Weekly_Points_of_Sale_Transactions_Report_21-Mar-2026.pdf"
           >21 Mar</a>
         </body></html>
     """
 
 
-def _exchange_rates_landing_page_html() -> str:
+def _exchange_rates_page_html() -> str:
     return """
         <html><body>
-          <form method="post" action="./Currency.aspx" id="aspnetForm">
-            <input type="hidden" name="__VIEWSTATE" value="landing-viewstate" />
-            <input type="hidden" name="__EVENTVALIDATION" value="landing-validation" />
-            <select name="ctl00$ctl50$ctl00$ddlCurrencies">
-              <option selected="selected" value="-1">All</option>
-              <option value="USD=">US DOLLAR</option>
-              <option value="EUR=">EURO</option>
-              <option value="JPY=">JAPANESE YEN</option>
-            </select>
-            <input
-              name="ctl00$ctl50$ctl00$txtDatePicker"
-              type="text"
-              value=""
-            />
-            <input
-              type="submit"
-              name="ctl00$ctl50$ctl00$btnSearch"
-              value="Search"
-            />
-            <span id="ctl00_ctl50_ctl00_lblItemsCount">Number of result is 138511</span>
-            <table class="tableCurrency grid" id="ctl00_ctl50_ctl00_dgResults">
-              <tr class="headerstyle gridhead">
-                <td>Currency Against S.R</td><td>Closing Price</td><td>Last Updated Date</td>
-              </tr>
-              <tr>
-                <td>US DOLLAR</td><td>3.750000</td><td>21/03/2026</td>
-              </tr>
-              <tr class="AlternatingGridStyle gridalter">
-                <td>EURO</td><td>4.050000</td><td>21/03/2026</td>
-              </tr>
-              <tr class="PagerStyle" align="center">
-                <td colspan="3">
-                  <span>1</span>&nbsp;
-                  <a href="javascript:__doPostBack('next','')">2</a>
-                </td>
-              </tr>
-            </table>
-          </form>
+          <h1>Exchange Rate</h1>
+          <div id="page_info"></div>
         </body></html>
     """
 
 
-def _exchange_rates_results_page_html(
+def _exchange_rates_api_path() -> str:
+    return "/en-US/_LAYOUTS/15/SAMA.Portal/PortalHandler.ashx"
+
+
+def _exchange_rates_api_row(
+    code: str,
+    title: str,
+    rate: float,
+    date_text: str = "2026-03-21T00:00:00",
+) -> dict[str, object]:
+    return {
+        "CurrencyCode": code,
+        "Title": title,
+        "CurrencyRate": rate,
+        "PrevRate": rate,
+        "PrevDate": date_text,
+        "IsGCC": False,
+        "CurrencyDate": date_text,
+    }
+
+
+def _exchange_rates_api_body(
+    rows: list[dict[str, object]],
     *,
-    viewstate: str,
-    rows: list[tuple[str, str, str]],
-    total_results_count: int,
-    pager_links: list[tuple[str, str]] = [],
-) -> str:
-    pager_html = ""
-    if pager_links:
-        links = "&nbsp;".join(
-            f"<a href=\"javascript:__doPostBack('{target}','')\">{label}</a>"
-            for label, target in pager_links
-        )
-        pager_html = (
-            '<tr class="PagerStyle" align="center">'
-            f"<td colspan=\"3\">{links}</td>"
-            "</tr>"
-        )
-    rows_html = "".join(
-        f"<tr><td>{currency}</td><td>{rate}</td><td>{date_text}</td></tr>"
-        for currency, rate, date_text in rows
-    )
-    return f"""
-        <html><body>
-          <form method="post" action="./Currency.aspx" id="aspnetForm">
-            <input type="hidden" name="__VIEWSTATE" value="{viewstate}" />
-            <input type="hidden" name="__EVENTVALIDATION" value="{viewstate}-validation" />
-            <select name="ctl00$ctl50$ctl00$ddlCurrencies">
-              <option selected="selected" value="-1">All</option>
-              <option value="USD=">US DOLLAR</option>
-              <option value="EUR=">EURO</option>
-              <option value="JPY=">JAPANESE YEN</option>
-            </select>
-            <input
-              name="ctl00$ctl50$ctl00$txtDatePicker"
-              type="text"
-              value="21/03/2026"
-            />
-            <input
-              type="submit"
-              name="ctl00$ctl50$ctl00$btnSearch"
-              value="Search"
-            />
-            <span id="ctl00_ctl50_ctl00_lblItemsCount">
-              Number of result is {total_results_count}
-            </span>
-            <table class="tableCurrency grid" id="ctl00_ctl50_ctl00_dgResults">
-              <tr class="headerstyle gridhead">
-                <td>Currency Against S.R</td>
-                <td>Closing Price</td>
-                <td>Last Updated Date</td>
-              </tr>
-              {rows_html}
-              {pager_html}
-            </table>
-          </form>
-        </body></html>
-    """
+    items_count: int,
+) -> dict[str, object]:
+    return {"itemsCount": items_count, "data": rows}
 
 
 def _build_text_pdf_bytes(lines: list[str]) -> bytes:
@@ -296,13 +229,13 @@ async def test_fetch_dataset_payload_round_trips_realistic_pos_pdf_text_into_que
             200,
             text="""
                 <html><body>
-                  <a href="https://www.sama.gov.sa/en-US/Indices/POS_EN/Weekly.pdf">Latest</a>
+                  <a href="https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/Weekly.pdf">Latest</a>
                 </body></html>
             """,
             headers={"content-type": "text/html; charset=utf-8"},
         )
     )
-    respx.get("https://www.sama.gov.sa/en-US/Indices/POS_EN/Weekly.pdf").mock(
+    respx.get("https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/Weekly.pdf").mock(
         return_value=httpx.Response(
             200,
             content=pdf_bytes,
@@ -398,53 +331,60 @@ async def test_fetch_dataset_payload_allows_approved_exchange_rates_page_locator
     landing_route = respx.get(_page_url(EXCHANGE_RATES_PAGE_LOCATOR)).mock(
         return_value=httpx.Response(
             200,
-            text=_exchange_rates_landing_page_html(),
+            text=_exchange_rates_page_html(),
             headers={"content-type": "text/html; charset=utf-8"},
         )
     )
-    search_route = respx.post(_page_url(EXCHANGE_RATES_PAGE_LOCATOR)).mock(
-        side_effect=[
-            httpx.Response(
-                200,
-                text=_exchange_rates_results_page_html(
-                    viewstate="search-viewstate",
-                    rows=[
-                        ("US DOLLAR", "3.750000", "21/03/2026"),
-                        ("EURO", "4.050000", "21/03/2026"),
-                    ],
-                    total_results_count=3,
-                    pager_links=[("2", "page-2-target")],
-                ),
-                headers={"content-type": "text/html; charset=utf-8"},
+    probe_route = respx.get(
+        path=_exchange_rates_api_path(),
+        params__contains={"date": "", "limit": "1"},
+    ).mock(
+        return_value=httpx.Response(
+            200,
+            json=_exchange_rates_api_body(
+                [_exchange_rates_api_row("USD=", "US DOLLAR", 3.75)],
+                items_count=138511,
             ),
-            httpx.Response(
-                200,
-                text=_exchange_rates_results_page_html(
-                    viewstate="page-2-viewstate",
-                    rows=[("JAPANESE YEN", "0.025300", "21/03/2026")],
-                    total_results_count=3,
-                ),
-                headers={"content-type": "text/html; charset=utf-8"},
+            headers={"content-type": "application/json; charset=utf-8"},
+        )
+    )
+    results_route = respx.get(
+        path=_exchange_rates_api_path(),
+        params__contains={"date": "21/03/2026", "limit": "500"},
+    ).mock(
+        return_value=httpx.Response(
+            200,
+            json=_exchange_rates_api_body(
+                [
+                    _exchange_rates_api_row("USD=", "US DOLLAR", 3.75),
+                    _exchange_rates_api_row("EUR=", "EURO", 4.05),
+                    _exchange_rates_api_row("JPY=", "JAPANESE YEN", 0.0253),
+                ],
+                items_count=3,
             ),
-        ]
+            headers={"content-type": "application/json; charset=utf-8"},
+        )
     )
     connector = SAMAConnector()
 
     payload = await connector.fetch_dataset_payload(EXCHANGE_RATES_PAGE_LOCATOR)
 
     assert landing_route.called
-    assert search_route.called
+    assert probe_route.called
+    assert results_route.called
     assert payload.dataset_id == EXCHANGE_RATES_PAGE_LOCATOR
     assert payload.content["url"] == _page_url(EXCHANGE_RATES_PAGE_LOCATOR)
     assert payload.content["content_type"] == "application/json"
+    assert payload.content["body"]["results_page_url"] == _page_url(
+        EXCHANGE_RATES_PAGE_LOCATOR
+    )
     assert payload.content["body"]["current_date_text"] == "21/03/2026"
     assert payload.content["body"]["total_results_count"] == 3
-    assert len(payload.content["body"]["pages"]) == 2
-    posted_bodies = [
-        call.request.content.decode("utf-8") for call in search_route.calls
+    assert [row["CurrencyCode"] for row in payload.content["body"]["rows"]] == [
+        "USD=",
+        "EUR=",
+        "JPY=",
     ]
-    assert "ctl00%24ctl50%24ctl00%24txtDatePicker=21%2F03%2F2026" in posted_bodies[0]
-    assert "__EVENTTARGET=page-2-target" in posted_bodies[1]
 
 
 @pytest.mark.asyncio
@@ -456,23 +396,37 @@ async def test_fetch_dataset_payload_fails_when_exchange_page_count_exceeds_safe
     respx.get(_page_url(EXCHANGE_RATES_PAGE_LOCATOR)).mock(
         return_value=httpx.Response(
             200,
-            text=_exchange_rates_landing_page_html(),
+            text=_exchange_rates_page_html(),
             headers={"content-type": "text/html; charset=utf-8"},
         )
     )
-    respx.post(_page_url(EXCHANGE_RATES_PAGE_LOCATOR)).mock(
+    respx.get(
+        path=_exchange_rates_api_path(),
+        params__contains={"date": "", "limit": "1"},
+    ).mock(
         return_value=httpx.Response(
             200,
-            text=_exchange_rates_results_page_html(
-                viewstate="search-viewstate",
-                rows=[
-                    ("US DOLLAR", "3.750000", "21/03/2026"),
-                    ("EURO", "4.050000", "21/03/2026"),
-                ],
-                total_results_count=3,
-                pager_links=[("2", "page-2-target")],
+            json=_exchange_rates_api_body(
+                [_exchange_rates_api_row("USD=", "US DOLLAR", 3.75)],
+                items_count=138511,
             ),
-            headers={"content-type": "text/html; charset=utf-8"},
+            headers={"content-type": "application/json; charset=utf-8"},
+        )
+    )
+    respx.get(
+        path=_exchange_rates_api_path(),
+        params__contains={"date": "21/03/2026", "limit": "500"},
+    ).mock(
+        return_value=httpx.Response(
+            200,
+            json=_exchange_rates_api_body(
+                [
+                    _exchange_rates_api_row("USD=", "US DOLLAR", 3.75),
+                    _exchange_rates_api_row("EUR=", "EURO", 4.05),
+                ],
+                items_count=501,
+            ),
+            headers={"content-type": "application/json; charset=utf-8"},
         )
     )
     connector = SAMAConnector()
@@ -491,35 +445,43 @@ async def test_fetch_dataset_payload_fails_when_exchange_pages_drift_outside_lat
     respx.get(_page_url(EXCHANGE_RATES_PAGE_LOCATOR)).mock(
         return_value=httpx.Response(
             200,
-            text=_exchange_rates_landing_page_html(),
+            text=_exchange_rates_page_html(),
             headers={"content-type": "text/html; charset=utf-8"},
         )
     )
-    respx.post(_page_url(EXCHANGE_RATES_PAGE_LOCATOR)).mock(
-        side_effect=[
-            httpx.Response(
-                200,
-                text=_exchange_rates_results_page_html(
-                    viewstate="search-viewstate",
-                    rows=[
-                        ("US DOLLAR", "3.750000", "21/03/2026"),
-                        ("EURO", "4.050000", "21/03/2026"),
-                    ],
-                    total_results_count=3,
-                    pager_links=[("2", "page-2-target")],
-                ),
-                headers={"content-type": "text/html; charset=utf-8"},
+    respx.get(
+        path=_exchange_rates_api_path(),
+        params__contains={"date": "", "limit": "1"},
+    ).mock(
+        return_value=httpx.Response(
+            200,
+            json=_exchange_rates_api_body(
+                [_exchange_rates_api_row("USD=", "US DOLLAR", 3.75)],
+                items_count=138511,
             ),
-            httpx.Response(
-                200,
-                text=_exchange_rates_results_page_html(
-                    viewstate="page-2-viewstate",
-                    rows=[("JAPANESE YEN", "0.025300", "20/03/2026")],
-                    total_results_count=3,
-                ),
-                headers={"content-type": "text/html; charset=utf-8"},
+            headers={"content-type": "application/json; charset=utf-8"},
+        )
+    )
+    respx.get(
+        path=_exchange_rates_api_path(),
+        params__contains={"date": "21/03/2026", "limit": "500"},
+    ).mock(
+        return_value=httpx.Response(
+            200,
+            json=_exchange_rates_api_body(
+                [
+                    _exchange_rates_api_row("USD=", "US DOLLAR", 3.75),
+                    _exchange_rates_api_row(
+                        "EUR=",
+                        "EURO",
+                        4.05,
+                        date_text="2026-03-20T00:00:00",
+                    ),
+                ],
+                items_count=2,
             ),
-        ]
+            headers={"content-type": "application/json; charset=utf-8"},
+        )
     )
     connector = SAMAConnector()
 
@@ -920,13 +882,13 @@ async def test_fetch_dataset_payload_fails_when_pos_pdf_exceeds_size_ceiling(
             200,
             text="""
                 <html><body>
-                  <a href="https://www.sama.gov.sa/en-US/Indices/POS_EN/Weekly.pdf">Latest</a>
+                  <a href="https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/Weekly.pdf">Latest</a>
                 </body></html>
             """,
             headers={"content-type": "text/html; charset=utf-8"},
         )
     )
-    respx.get("https://www.sama.gov.sa/en-US/Indices/POS_EN/Weekly.pdf").mock(
+    respx.get("https://www.sama.gov.sa/en-US/Statistics/Indices/POS_EN/Weekly.pdf").mock(
         return_value=httpx.Response(
             200,
             content=b"0123456789",

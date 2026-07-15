@@ -22,7 +22,7 @@ WAVE_1_HOT_SET_TIER_A_DATASET_IDS: tuple[str, ...] = (
 )
 WAVE_1_HOT_SET_OPTIONAL_DATASET_IDS: tuple[str, ...] = ("sama-pos-by-city",)
 SAMA_SHARED_SOURCE_LOCATOR_GROUPS: dict[tuple[str, str], tuple[str, ...]] = {
-    ("sama", "/en-US/Indices/Pages/POS.aspx"): (
+    ("sama", "/en-US/Statistics/Indices/Pages/POS.aspx"): (
         "sama-pos-by-city",
         "sama-pos-weekly",
     ),
@@ -126,7 +126,7 @@ INITIAL_DATASET_DESCRIPTORS: tuple[DatasetDescriptor, ...] = (
     DatasetDescriptor(
         dataset_id="sama-exchange-rates-current",
         source="sama",
-        source_locator="/en-US/FinExc/Pages/Currency.aspx",
+        source_locator="/en-US/Currency/FinExc/Pages/Currency.aspx",
         title="Current Exchange Rates",
         description=("Registry entry for the SAMA current exchange-rates page."),
         schema_version="0.1.0",
@@ -230,7 +230,7 @@ INITIAL_DATASET_DESCRIPTORS: tuple[DatasetDescriptor, ...] = (
     DatasetDescriptor(
         dataset_id="sama-money-supply-weekly",
         source="sama",
-        source_locator="/en-US/Indices/Pages/WeeklyMoneySupply.aspx",
+        source_locator="/en-US/Statistics/Indices/Pages/WeeklyMoneySupply.aspx",
         title="Money Supply Weekly",
         description=("Registry entry for SAMA-published weekly money supply updates."),
         schema_version="0.1.0",
@@ -244,12 +244,15 @@ INITIAL_DATASET_DESCRIPTORS: tuple[DatasetDescriptor, ...] = (
         known_issues=(
             "This upstream mapping is hand-curated and may need revision if SAMA "
             "changes page routes or page content structure.",
+            "The current official weekly money-supply page publishes weekly PDF "
+            "reports instead of the previous inline aggregate table, so raw page "
+            "payloads currently normalize as limited rather than record-derivable.",
         ),
     ),
     DatasetDescriptor(
         dataset_id="sama-repo-rate",
         source="sama",
-        source_locator="/en-US/MonetaryOperations/Pages/OfficialRepoRate.aspx",
+        source_locator="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/RepoRate.aspx",
         title="Official Repo Rate",
         description=("Registry entry for the SAMA official repo rate page."),
         schema_version="0.1.0",
@@ -268,7 +271,7 @@ INITIAL_DATASET_DESCRIPTORS: tuple[DatasetDescriptor, ...] = (
     DatasetDescriptor(
         dataset_id="sama-pos-by-city",
         source="sama",
-        source_locator="/en-US/Indices/Pages/POS.aspx",
+        source_locator="/en-US/Statistics/Indices/Pages/POS.aspx",
         title="POS by City",
         description=("Registry entry for SAMA POS weekly reporting with city-level tables."),
         schema_version="0.1.0",
@@ -293,7 +296,7 @@ INITIAL_DATASET_DESCRIPTORS: tuple[DatasetDescriptor, ...] = (
     DatasetDescriptor(
         dataset_id="sama-pos-weekly",
         source="sama",
-        source_locator="/en-US/Indices/Pages/POS.aspx",
+        source_locator="/en-US/Statistics/Indices/Pages/POS.aspx",
         title="POS Weekly",
         description=("Registry entry for SAMA weekly point-of-sale reporting."),
         schema_version="0.1.0",
@@ -314,7 +317,7 @@ INITIAL_DATASET_DESCRIPTORS: tuple[DatasetDescriptor, ...] = (
     DatasetDescriptor(
         dataset_id="sama-reverse-repo-rate",
         source="sama",
-        source_locator="/en-US/MonetaryOperations/Pages/ReverseRepoRate.aspx",
+        source_locator="/en-US/MonetaryPolicy/MonetaryPolicyTools/Pages/ReverseRepoRate.aspx",
         title="Reverse Repo Rate",
         description=("Registry entry for the SAMA reverse repo rate page."),
         schema_version="0.1.0",

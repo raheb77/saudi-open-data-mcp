@@ -11,6 +11,7 @@ from saudi_open_data_mcp.connectors.base import RawPayload, SnapshotMetadata
 from saudi_open_data_mcp.storage.snapshots import (
     CURRENT_SNAPSHOT_STORAGE_SCHEMA_VERSION,
     LEGACY_SNAPSHOT_STORAGE_SCHEMA_VERSION,
+    SAMA_EXCHANGE_RATES_CURRENT_API_BUNDLE_FORMAT_ID,
     SAMA_EXCHANGE_RATES_CURRENT_BUNDLE_FORMAT_ID,
     SAMA_EXCHANGE_RATES_CURRENT_FORMAT_VERSION,
     SAMA_EXCHANGE_RATES_CURRENT_LEGACY_HTML_FORMAT_ID,
@@ -70,13 +71,13 @@ def test_read_snapshot_infers_legacy_exchange_rates_html_snapshot_metadata(
     tmp_path: Path,
 ) -> None:
     store = SnapshotStore(tmp_path)
-    path = store.snapshot_path("sama", "/en-US/FinExc/Pages/Currency.aspx")
+    path = store.snapshot_path("sama", "/en-US/Currency/FinExc/Pages/Currency.aspx")
     path.parent.mkdir(parents=True, exist_ok=True)
     legacy_payload = {
         "source": "sama",
-        "dataset_id": "/en-US/FinExc/Pages/Currency.aspx",
+        "dataset_id": "/en-US/Currency/FinExc/Pages/Currency.aspx",
         "content": {
-            "url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
             "status_code": 200,
             "content_type": "text/html",
             "body": "<html><body><h1>Currency Rate</h1></body></html>",
@@ -84,7 +85,7 @@ def test_read_snapshot_infers_legacy_exchange_rates_html_snapshot_metadata(
     }
     path.write_text(json.dumps(legacy_payload, indent=2, sort_keys=True), encoding="utf-8")
 
-    loaded = store.read_snapshot("sama", "/en-US/FinExc/Pages/Currency.aspx")
+    loaded = store.read_snapshot("sama", "/en-US/Currency/FinExc/Pages/Currency.aspx")
 
     assert loaded.snapshot_metadata == SnapshotMetadata(
         storage_schema_version=LEGACY_SNAPSHOT_STORAGE_SCHEMA_VERSION,
@@ -99,19 +100,19 @@ def test_write_snapshot_tags_current_exchange_rates_bundle_format(
     store = SnapshotStore(tmp_path)
     payload = RawPayload(
         source="sama",
-        dataset_id="/en-US/FinExc/Pages/Currency.aspx",
+        dataset_id="/en-US/Currency/FinExc/Pages/Currency.aspx",
         content={
-            "url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+            "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
             "status_code": 200,
             "content_type": "application/json",
             "body": {
-                "results_page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                "results_page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                 "current_date_text": "21/03/2026",
                 "total_results_count": 1,
                 "pages": [
                     {
                         "page_number": 1,
-                        "page_url": "https://www.sama.gov.sa/en-US/FinExc/Pages/Currency.aspx",
+                        "page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
                         "body": "<html></html>",
                     }
                 ],
@@ -120,11 +121,48 @@ def test_write_snapshot_tags_current_exchange_rates_bundle_format(
     )
 
     store.write_snapshot(payload)
-    loaded = store.read_snapshot("sama", "/en-US/FinExc/Pages/Currency.aspx")
+    loaded = store.read_snapshot("sama", "/en-US/Currency/FinExc/Pages/Currency.aspx")
 
     assert loaded.snapshot_metadata == SnapshotMetadata(
         storage_schema_version=CURRENT_SNAPSHOT_STORAGE_SCHEMA_VERSION,
         raw_format_id=SAMA_EXCHANGE_RATES_CURRENT_BUNDLE_FORMAT_ID,
+        raw_format_version=SAMA_EXCHANGE_RATES_CURRENT_FORMAT_VERSION,
+    )
+
+
+def test_write_snapshot_tags_current_exchange_rates_api_bundle_format(
+    tmp_path: Path,
+) -> None:
+    store = SnapshotStore(tmp_path)
+    payload = RawPayload(
+        source="sama",
+        dataset_id="/en-US/Currency/FinExc/Pages/Currency.aspx",
+        content={
+            "url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
+            "status_code": 200,
+            "content_type": "application/json",
+            "body": {
+                "results_page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
+                "current_date_text": "10/07/2026",
+                "total_results_count": 1,
+                "rows": [
+                    {
+                        "CurrencyCode": "USD=",
+                        "Title": "US DOLLAR",
+                        "CurrencyRate": 3.75,
+                        "CurrencyDate": "2026-07-10T00:00:00",
+                    }
+                ],
+            },
+        },
+    )
+
+    store.write_snapshot(payload)
+    loaded = store.read_snapshot("sama", "/en-US/Currency/FinExc/Pages/Currency.aspx")
+
+    assert loaded.snapshot_metadata == SnapshotMetadata(
+        storage_schema_version=CURRENT_SNAPSHOT_STORAGE_SCHEMA_VERSION,
+        raw_format_id=SAMA_EXCHANGE_RATES_CURRENT_API_BUNDLE_FORMAT_ID,
         raw_format_version=SAMA_EXCHANGE_RATES_CURRENT_FORMAT_VERSION,
     )
 

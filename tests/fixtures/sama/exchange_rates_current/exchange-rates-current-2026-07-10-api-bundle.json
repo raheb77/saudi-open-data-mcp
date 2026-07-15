@@ -1,0 +1,673 @@
+{
+  "current_date_text": "10/07/2026",
+  "results_page_url": "https://www.sama.gov.sa/en-US/Currency/FinExc/Pages/Currency.aspx",
+  "rows": [
+    {
+      "CurrencyCode": "SAR=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 1.0,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "SAUDI RIYAL"
+    },
+    {
+      "CurrencyCode": "USD=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 3.75,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "US DOLLAR"
+    },
+    {
+      "CurrencyCode": "EUR=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 4.28718,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "EURO"
+    },
+    {
+      "CurrencyCode": "GBP=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 5.02181,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "POUND STERLING"
+    },
+    {
+      "CurrencyCode": "CHF=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 4.64741,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "SWISS FRANC"
+    },
+    {
+      "CurrencyCode": "JPY=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.02309,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "JAPANESE YEN"
+    },
+    {
+      "CurrencyCode": "CNY=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.55198,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "YUAN RENMINBI"
+    },
+    {
+      "CurrencyCode": "PKR=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.01349,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "PAKISTN RUPEE"
+    },
+    {
+      "CurrencyCode": "INR=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.03931,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "INDIAN RUPEE "
+    },
+    {
+      "CurrencyCode": "QAR=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 1.02993,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "QATRI RIAL"
+    },
+    {
+      "CurrencyCode": "KWD=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 12.10849,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "KUWAITI DINAR"
+    },
+    {
+      "CurrencyCode": "OMR=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 9.73899,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "RIAL OMAINI"
+    },
+    {
+      "CurrencyCode": "BHD=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 9.94563,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "BAHRAINI DINAR"
+    },
+    {
+      "CurrencyCode": "JOD=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 5.28913,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "JORDANIAN DINA"
+    },
+    {
+      "CurrencyCode": "BAM=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 2.19202,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "BOSNIA HERZ"
+    },
+    {
+      "CurrencyCode": "BDT=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.03042,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "BANGLADESH TAK"
+    },
+    {
+      "CurrencyCode": "BGN=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 2.19202,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "LEV BULGARIA"
+    },
+    {
+      "CurrencyCode": "BND=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 2.9025,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "BRUNEI DOLLAR"
+    },
+    {
+      "CurrencyCode": "BRL=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.73204,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "BRAZILIAN REAL"
+    },
+    {
+      "CurrencyCode": "CAD=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 2.64596,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "CANADIAN DOLLA"
+    },
+    {
+      "CurrencyCode": "ALL=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.0457,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "LEK ALBANIA"
+    },
+    {
+      "CurrencyCode": "CUP=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.15625,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "CUBA PESOS"
+    },
+    {
+      "CurrencyCode": "CYP=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 7.32493,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "CYPRUS POUND"
+    },
+    {
+      "CurrencyCode": "CZK=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.17676,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "CZECH KORUNA"
+    },
+    {
+      "CurrencyCode": "DJF=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.02109,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "DJIBOUTI FRANC"
+    },
+    {
+      "CurrencyCode": "DKK=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.57354,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "DANISH KRONE"
+    },
+    {
+      "CurrencyCode": "DZD=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.02816,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "ALGERIAN DINAR"
+    },
+    {
+      "CurrencyCode": "EGP=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.0756,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "EGYPTION POUND"
+    },
+    {
+      "CurrencyCode": "ETB=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.02329,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "ETHIOPIAN BIRR"
+    },
+    {
+      "CurrencyCode": "AFN=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.05695,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "AFGHANI STAN"
+    },
+    {
+      "CurrencyCode": "ARS=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.00252,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "ARGENTINE PESO"
+    },
+    {
+      "CurrencyCode": "GNF=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.00042,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "GUINEA FRANC"
+    },
+    {
+      "CurrencyCode": "HKD=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.47849,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "HONKONG DOLLAR"
+    },
+    {
+      "CurrencyCode": "AED=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 1.021,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "UAE DIRHAM"
+    },
+    {
+      "CurrencyCode": "IDR=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.0002,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "INDONESIA RUPI"
+    },
+    {
+      "CurrencyCode": "ISK=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.02989,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "ICELAND KRONA"
+    },
+    {
+      "CurrencyCode": "AUD=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 2.60193,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "AUSTRAL.DOLLAR"
+    },
+    {
+      "CurrencyCode": "KES=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.02901,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "KENYAN SHILLIN"
+    },
+    {
+      "CurrencyCode": "KRW=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.00248,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "SOUTH KOREN"
+    },
+    {
+      "CurrencyCode": "LBP=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 4e-05,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "LEBANAN LIRA"
+    },
+    {
+      "CurrencyCode": "LKR=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.01117,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "SIRLANKA RUPEE"
+    },
+    {
+      "CurrencyCode": "LYD=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.58612,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "LIBYAN DINAR"
+    },
+    {
+      "CurrencyCode": "MAD=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.40092,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "MOROCCO DIRHAM"
+    },
+    {
+      "CurrencyCode": "MGA=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.00087,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "MADAGASCAR ARI"
+    },
+    {
+      "CurrencyCode": "MMK=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.00178,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "KYAT MYANMAR"
+    },
+    {
+      "CurrencyCode": "MTL=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 9.99337,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "MALTESE LIRA"
+    },
+    {
+      "CurrencyCode": "MUR=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.07956,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "MAURITIUS RUPE"
+    },
+    {
+      "CurrencyCode": "MXN=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.21379,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "MEXICAN PESO"
+    },
+    {
+      "CurrencyCode": "MYR=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.91979,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "MALAYSIA RINGG"
+    },
+    {
+      "CurrencyCode": "NGN=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.00271,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "NAIRA NIGERIA"
+    },
+    {
+      "CurrencyCode": "NOK=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.38546,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "NORWEGIAN KRON"
+    },
+    {
+      "CurrencyCode": "NZD=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 2.15587,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "N.ZEALAND DOLL"
+    },
+    {
+      "CurrencyCode": "PHP=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.06086,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "PHILIPPINE PES"
+    },
+    {
+      "CurrencyCode": "PLN=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.99108,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "ZLOTY POLAND"
+    },
+    {
+      "CurrencyCode": "RON=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.81888,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "NEW ROMANIAN L"
+    },
+    {
+      "CurrencyCode": "RUB=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.04918,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "RUSSIAN RUBLE"
+    },
+    {
+      "CurrencyCode": "SDR=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 5.09201,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "S.DRAWING RIGH"
+    },
+    {
+      "CurrencyCode": "SEK=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.38801,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "SWEDISH KRONA"
+    },
+    {
+      "CurrencyCode": "SGD=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 2.90079,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "SINGAPORE DOLL"
+    },
+    {
+      "CurrencyCode": "SKK=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.1423,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "SLOVAK KORUNA"
+    },
+    {
+      "CurrencyCode": "SOS=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.00659,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "SOMALI SHILLIN"
+    },
+    {
+      "CurrencyCode": "THB=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.1123,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "BAHT THAILAND"
+    },
+    {
+      "CurrencyCode": "TJS=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.40575,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "TAJIKI. SOMONI"
+    },
+    {
+      "CurrencyCode": "TND=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 1.27159,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "TUNISIAN DINAR"
+    },
+    {
+      "CurrencyCode": "TRY=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.08,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "NEW TURKISH LI"
+    },
+    {
+      "CurrencyCode": "TWD=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.11643,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "TAIWAN DOLLAR"
+    },
+    {
+      "CurrencyCode": "TZS=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.00142,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "TANZAN SHILLIN"
+    },
+    {
+      "CurrencyCode": "UGX=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.00101,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "UGANDA SHILLIN"
+    },
+    {
+      "CurrencyCode": "VND=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.00014,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "DONG VIET NAM"
+    },
+    {
+      "CurrencyCode": "XAF=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.00653,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "CAMEROON FRANC"
+    },
+    {
+      "CurrencyCode": "XOF=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.00654,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "NIGER FRANC"
+    },
+    {
+      "CurrencyCode": "YER=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.01571,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "YEMENI RIAL"
+    },
+    {
+      "CurrencyCode": "ZAR=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.22963,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "RAND SOUTH AFR"
+    },
+    {
+      "CurrencyCode": "HUF=",
+      "CurrencyDate": "2026-07-10T00:00:00",
+      "CurrencyRate": 0.012,
+      "IsGCC": false,
+      "PrevDate": "0001-01-01T00:00:00",
+      "PrevRate": -1.0,
+      "Title": "HUNGARY FORINT"
+    }
+  ],
+  "total_results_count": 74
+}
