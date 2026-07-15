@@ -1,6 +1,6 @@
 [build-system]
-requires = ["hatchling==1.27.0"]
-build-backend = "hatchling.build"
+requires = ["uv_build==0.11.2"]
+build-backend = "uv_build"
 
 [project]
 name = "saudi-open-data-mcp"
@@ -59,9 +59,6 @@ dev = [
     "respx>=0.22.0",
     "ruff>=0.15.8",
 ]
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/saudi_open_data_mcp"]
 
 [tool.pytest.ini_options]
 addopts = "-ra"
